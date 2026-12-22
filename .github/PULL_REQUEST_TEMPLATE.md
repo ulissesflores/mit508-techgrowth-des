@@ -6,6 +6,7 @@
 
 - [ ] `ruff check src/ tests/ scripts/`
 - [ ] `pytest tests/ -v --tb=short`
+- [ ] New functionality has a test in `tests/`, added in this pull request
 - [ ] I did not rewrite the archived release (tag `v1.0.0`) or edit `output/multi_seed.json` by hand
 - [ ] No secret, token, personal path or e-mail address in the diff
 
