@@ -6,10 +6,19 @@ authors:
     orcid: "https://orcid.org/0000-0002-6034-7765"
     website: "https://ulissesflores.com"
 title: "TechGrowth DES: Stochastic Simulation of Kafka-Flink-Iceberg Pipeline with PACELC Network Partition Injection"
-version: 1.0.0
-date-released: 2026-03-27
-doi: 10.5281/zenodo.19244059
+version: 1.1.0
+date-released: 2026-12-22
+doi: 10.5281/zenodo.19244058
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.19244059
+    description: "Archived release v1.0.0 (version DOI). The doi field above is the concept DOI, which always resolves to the latest version."
+repository-code: "https://github.com/ulissesflores/mit508-techgrowth-des"
 url: "https://github.com/ulissesflores/mit508-techgrowth-des"
+abstract: >
+  Discrete-event simulation (SimPy) of a Kafka, Flink and Iceberg pipeline for a high-growth e-commerce platform,
+  under PACELC-style network partitions and a Black Friday burst. It reports latency against a 300 ms SLA,
+  with per-seed results for seeds 42 to 51, a Little's Law check in a stable regime and six generated figures.
 license: Apache-2.0
 keywords:
   - e-commerce
@@ -17,7 +26,7 @@ keywords:
   - simpy
   - discrete-event-simulation
   - cell-based-architecture
-  - shuffle-sharding
+  - round-robin-assignment
   - queueing-theory
   - little-law
   - pacelc

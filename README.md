@@ -1,5 +1,19 @@
 # TechGrowth DES
 
+> [!NOTE]
+> **Provenance and correction.** This repository started as a graduate coursework simulation (version 1.0.0,
+> archived at [10.5281/zenodo.19244059](https://doi.org/10.5281/zenodo.19244059)). In that version the 100% SLA
+> compliance was guaranteed by configuration (a 300 s target inside a 60 s horizon), the burst regime ran above
+> capacity (utilisation 1.08, not "stable"), the component described as shuffle sharding was round-robin by event,
+> and every figure came from one seed (across seeds 42–51 the p99 ranged from 2.5 s to 6.0 s). The cell and
+> partitioning question is now studied with equal capacity and metric in the pre-registered paper
+> *The price of isolation: when splitting a service into cells pays off*
+> (DOI [10.5281/zenodo.25533200](https://doi.org/10.5281/zenodo.25533200); replication package
+> [mit507-yape-architecture-sim](https://github.com/ulissesflores/mit507-yape-architecture-sim), concept DOI
+> [10.5281/zenodo.18641335](https://doi.org/10.5281/zenodo.18641335)). The original code
+> remains in this repository's git history (tag `v1.0.0`), as do the paper and appendix, which were added after that
+> tag.
+
 Discrete-event simulation of a Kafka → Flink → Iceberg pipeline under PACELC-style network partitions and Black Friday burst load.
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
@@ -13,8 +27,8 @@ This repository packages a reproducible simulation study for a high-growth e-com
 
 - Domain: data platform engineering, distributed systems, and resilience analysis
 - Method: SimPy-based discrete-event simulation
-- Experimental focus: SLA validation under Black Friday burst conditions
-- Release: [v1.0.0 — TechGrowth DES Simulation](https://github.com/ulissesflores/mit508-techgrowth-des/releases/tag/v1.0.0)
+- Experimental focus: latency against a 300 ms SLA under Black Friday burst conditions
+- Archived release: [v1.0.0 — TechGrowth DES Simulation](https://github.com/ulissesflores/mit508-techgrowth-des/releases/tag/v1.0.0)
 - DOI: [10.5281/zenodo.19244059](https://doi.org/10.5281/zenodo.19244059)
 - Zero-setup run: [Google Colab notebook](https://colab.research.google.com/github/ulissesflores/mit508-techgrowth-des/blob/main/colab/TechGrowth_DES.ipynb)
 
@@ -22,15 +36,14 @@ This repository packages a reproducible simulation study for a high-growth e-com
 
 - burst-load behavior in a Kafka → Flink → Iceberg pipeline
 - PACELC-aware network partition injection and latency amplification
-- queueing dynamics grounded in Little's Law
-- cell-based isolation and shuffle-sharding under stress
+- queue growth when arrivals exceed capacity, and a Little's Law check in a stable regime
+- cells with round-robin assignment of events
 - reproducible report generation from a single simulation entrypoint
 
 ## Key outputs
 
-- [Final paper (PDF)](./docs/paper/TechGrowth_Final.pdf)
-- [Methodological appendix (PDF)](./docs/appendix/Appendix_A_TechGrowth.pdf)
 - Six publication-quality figures generated programmatically into `output/`
+- Per-seed results for seeds 42–51 in `output/multi_seed.json`
 - Versioned archival release with DOI-backed citation metadata
 
 ## Quick start
@@ -51,6 +64,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python -m src.main
+python scripts/multi_seed.py
 ```
 
 ### Option 3: Docker
@@ -65,7 +79,7 @@ docker run -v "$(pwd)/output:/app/output" techgrowth-des
 ```text
 src/        simulation, configuration, and report generation
 colab/      notebook-based reproducible execution
-docs/       paper and appendix artifacts
+scripts/    multi-seed runs
 output/     generated figures and outputs
 tests/      regression checks for simulation behavior
 ```
@@ -85,18 +99,29 @@ The simulation includes:
 - PACELC partition events
 - tail-latency perturbation
 
-This produces visible queueing pressure while keeping the system stable during the burst regime.
+The mean service time, including the lognormal means and the tail, is 26.17 ms. With 140 consumers, capacity is about
+5,350 events/s, so utilisation is 0.11 in nominal operation and 1.08 during the burst: the queue grows for the whole
+burst. Each event is assigned to a cell by round-robin (`event_id % 10`).
 
-## Academic context
+## Results
 
-This artifact was developed in the context of `MIT-508 — Data Platform Engineering` in the MSc in AI program at AGTU. The course context is relevant provenance, but the repository is published as a standalone reproducible software artifact with its own release and citation surface.
+Seeds 42–51, latency SLA of 300 ms, events completed within the 60-second horizon:
+
+| Metric | Mean | 95% CI (Student t, n = 10) | Range across seeds |
+|---|---|---|---|
+| p50 latency | 1,164 ms | 1,087 to 1,240 ms | 1,020 to 1,364 ms |
+| p99 latency | 3,865 ms | 2,927 to 4,803 ms | 2,479 to 5,982 ms |
+| Compliance with 300 ms SLA | 19.1% | 18.0 to 20.1% | 17.0 to 21.8% |
+
+Events still unfinished at the end of the horizon (11 to 111 per seed) are not included. The figures and
+`output/relatorio_des.md` describe seed 42.
 
 ## Citation
 
 If you use this repository in academic or technical work, cite the released software artifact:
 
-- DOI: [10.5281/zenodo.19244059](https://doi.org/10.5281/zenodo.19244059)
-- Citation metadata: [CITATION.cff](./CITATION.cff)
+- DOI of all versions (resolves to the latest): [10.5281/zenodo.19244058](https://doi.org/10.5281/zenodo.19244058); the archived v1.0.0 is [10.5281/zenodo.19244059](https://doi.org/10.5281/zenodo.19244059)
+- Citation metadata: [CITATION.cff](./CITATION.cff), [codemeta.json](./codemeta.json), [.zenodo.json](./.zenodo.json)
 
 ```bibtex
 @misc{flores2026techgrowth,
@@ -104,11 +129,11 @@ If you use this repository in academic or technical work, cite the released soft
   title     = {TechGrowth DES: Stochastic Simulation of Kafka-Flink-Iceberg Pipeline with PACELC Network Partition Injection},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.19244059},
+  doi       = {10.5281/zenodo.19244058},
   url       = {https://github.com/ulissesflores/mit508-techgrowth-des}
 }
 ```
 
 ## References
 
-Core references include Little's Law, PACELC trade-offs, tail-latency literature, and lakehouse/data-mesh architectural work. See the appendix and paper files under `docs/` for the full academic bibliography.
+Core references include Little's Law, PACELC trade-offs, tail-latency literature, and lakehouse/data-mesh architectural work. The references used by the simulation are listed in `output/relatorio_des.md`.

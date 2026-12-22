@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 TechGrowth DES — Ponto de entrada da simulação.
 
@@ -23,7 +22,6 @@ def main() -> None:
     print("=" * 70)
     print("TechGrowth — Simulação de Eventos Discretos (DES)")
     print("Pipeline Kafka → Flink → Iceberg com Partições PACELC")
-    print("MIT-508 — Data Platform Engineering (AGTU)")
     print("=" * 70)
     print()
 

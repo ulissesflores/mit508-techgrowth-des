@@ -39,11 +39,11 @@ class TestConfigDefaults:
 
     def test_sla_target(self) -> None:
         cfg = ExperimentConfig()
-        assert cfg.sla_target_ms == 300_000.0
+        assert cfg.sla_target_ms == 300.0
 
 
 class TestCellAssignment:
-    """Verifica que shuffle sharding distribui uniformemente."""
+    """Verifica que a atribuição round-robin distribui uniformemente."""
 
     def test_uniform_distribution(self) -> None:
         cfg = ExperimentConfig()
@@ -91,43 +91,46 @@ class TestArrivalRate:
 
 class TestLittleLaw:
     """
-    Verifica Lei de Little: L = λW (tolerância 20%).
+    Verifica L = λW em regime estável (tolerância 5%).
 
-    Executa mini-simulação de 10s sem partições para condições
-    de estado estacionário mais limpas.
+    L é a média no tempo do número de eventos no sistema, amostrada do
+    estado do simulador; λ e W vêm dos registros dos eventos que chegaram
+    na mesma janela.
     """
 
-    def test_little_law_approximation(self) -> None:
+    def test_little_law(self) -> None:
+        warmup_ms, window_end_ms, step_ms = 1_000.0, 9_000.0, 0.5
         cfg = ExperimentConfig(
             sim_duration_ms=10_000,
-            burst_start_ms=0,
-            burst_end_ms=0,
+            nominal_rate_eps=3_500.0,
+            burst_start_ms=20_000,
+            burst_end_ms=30_000,
             partition_enabled=False,
-            nominal_rate_eps=578.0,
         )
+        assert cfg.utilization(cfg.nominal_rate_eps) < 0.8
+
         sim = TechGrowthPipelineSimulation(cfg)
-        metrics = sim.run()
+        samples = []
 
-        if metrics["total_events"] < 100:
-            pytest.skip("Poucos eventos para validar Lei de Little")
+        def sampler():
+            yield sim.env.timeout(warmup_ms)
+            while sim.env.now < window_end_ms:
+                samples.append(sim._pending_events)
+                yield sim.env.timeout(step_ms)
 
-        latencies = np.array(
-            [r.end_to_end_latency_ms for r in sim.results]
-        )
-        avg_w_s = np.mean(latencies) / 1000.0
-        lambda_eps = cfg.nominal_rate_eps
-        expected_l = lambda_eps * avg_w_s
+        sim.env.process(sampler())
+        sim.run()
 
-        actual_events = metrics["total_events"]
-        expected_events = cfg.nominal_rate_eps * (cfg.sim_duration_ms / 1000.0)
-        throughput_ratio = actual_events / expected_events
+        latencies_s = [
+            r.end_to_end_latency_ms / 1000.0
+            for r in sim.results
+            if warmup_ms <= r.arrival_time_ms < window_end_ms
+        ]
+        lambda_eps = len(latencies_s) / ((window_end_ms - warmup_ms) / 1000.0)
+        l_measured = float(np.mean(samples))
 
-        assert 0.8 < throughput_ratio < 1.2, (
-            f"Lei de Little: throughput {actual_events} vs esperado "
-            f"{expected_events:.0f} (ratio={throughput_ratio:.2f})"
-        )
-        assert expected_l > 0, (
-            f"Lei de Little: L={expected_l:.1f} deve ser positivo"
+        assert l_measured == pytest.approx(
+            lambda_eps * float(np.mean(latencies_s)), rel=0.05
         )
 
 

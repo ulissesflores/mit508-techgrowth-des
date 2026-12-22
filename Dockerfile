@@ -2,7 +2,6 @@ FROM python:3.11-slim
 
 LABEL maintainer="Carlos Ulisses Flores"
 LABEL description="TechGrowth DES — Simulação Estocástica Pipeline Kafka→Flink→Iceberg"
-LABEL course="MIT-508 Data Platform Engineering (AGTU)"
 
 WORKDIR /app
 
