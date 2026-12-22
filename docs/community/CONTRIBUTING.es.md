@@ -16,7 +16,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt   # Python 3.10, 3.11 o 3.12; ruff está fijado en este archivo
 ```
 
-## La puerta de calidad
+## Las verificaciones obligatorias
 
 Todo cambio debe dejar en verde todos los pasos siguientes (es lo que ejecuta el CI):
 
@@ -29,7 +29,7 @@ python -m src.main   # la ejecución completa; el CI corre una versión de 5 seg
 ## Reglas
 
 1. **Todo número publicado es rastreable hasta una ejecución con semilla fija.** La tabla del README proviene de `output/multi_seed.json`, generado por `python scripts/multi_seed.py` (semillas 42 a 51). Vuelve a generarlo; nunca lo edites a mano. Si un número cambia, explica el motivo en el pull request.
-2. **Nunca reescribas la versión archivada.** La versión 1.0.0 (etiqueta `v1.0.0`, DOI 10.5281/zenodo.19244059) permanece tal como se archivó; una corrección va en un commit nuevo, con el motivo, y no en su lugar.
+2. **Nunca reescribas la versión archivada.** La versión 1.0.0 (etiqueta `v1.0.0`, DOI 10.5281/zenodo.19244059) permanece tal como se archivó; una corrección va en un commit nuevo, con el motivo, sin modificar la versión archivada.
 3. **Mantén las ejecuciones deterministas.** Un cambio en la simulación debe conservar el mismo resultado para la misma semilla, y un cambio de comportamiento necesita una prueba en `tests/test_simulation.py`.
 4. **Sin datos privados.** Sin rutas personales, tokens ni correos electrónicos privados; la única excepción son los metadatos públicos de autoría.
 
@@ -46,3 +46,5 @@ Al contribuir aceptas que tu contribución se licencie bajo Apache-2.0, como se 
 ## Seguridad
 
 Reporta las vulnerabilidades de forma privada; consulta `SECURITY.md`.
+
+La participación se rige por el [Código de conducta](CODE_OF_CONDUCT.es.md).
