@@ -485,25 +485,22 @@ class ReportGenerator:
         ax2.set_ylim(0, 105)
         ax2.set_ylabel("Conformidade SLA (%)")
         ax2.set_title("Conformidade SLA: Normal vs. Partição")
-        ax2.axhline(
-            y=99.0,
-            color="green",
-            linestyle="--",
-            linewidth=1,
-            label="Meta 99,0%",
-        )
-        ax2.legend()
-
+        # Value labels sit inside the bars: there is no compliance target in
+        # the configuration, so no reference line is drawn.
         for bar, val in zip(
             bars, [normal_compliance, partition_compliance]
         ):
-            ax2.text(
-                bar.get_x() + bar.get_width() / 2,
-                bar.get_height() + 1,
-                f"{val:.1f}%",
-                ha="center",
-                fontweight="bold",
-            )
+            if np.isfinite(val):
+                inside = val >= 12
+                ax2.text(
+                    bar.get_x() + bar.get_width() / 2,
+                    val / 2 if inside else val + 2,
+                    f"{val:.1f}%".replace(".", ","),
+                    ha="center",
+                    va="center" if inside else "bottom",
+                    color="white" if inside else "#191919",
+                    fontweight="bold",
+                )
 
         fig.suptitle(
             "Figura 6 — Impacto das Partições de Rede "
