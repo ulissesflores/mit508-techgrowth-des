@@ -20,6 +20,7 @@ Discrete-event simulation of a Kafka → Flink → Iceberg pipeline under PACELC
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19244059.svg)](https://doi.org/10.5281/zenodo.19244059)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ulissesflores/mit508-techgrowth-des/blob/main/colab/TechGrowth_DES.ipynb)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18571/badge)](https://www.bestpractices.dev/projects/18571)
 
 This repository packages a reproducible simulation study for a high-growth e-commerce data platform. It models burst traffic, queueing pressure, and PACELC-induced latency under a Kafka/Flink/Iceberg architecture and produces publication-quality outputs for analysis and citation.
 

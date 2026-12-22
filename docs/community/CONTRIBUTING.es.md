@@ -28,7 +28,7 @@ python -m src.main   # la ejecución completa; el CI corre una versión de 5 seg
 
 ## Reglas
 
-1. **Todo número publicado es rastreable hasta una ejecución con semilla fija.** La tabla del README proviene de `output/multi_seed.json`, generado por `python scripts/multi_seed.py` (semillas 42 a 51). Vuelve a generarlo; nunca lo edites a mano. Si un número cambia, explica el motivo en el pull request.
+1. **Todo número publicado es rastreable hasta una ejecución con semilla fija.** La tabla del README proviene de `output/multi_seed.json`, generado por `python scripts/multi_seed.py` (semillas 42 a 51). Vuelve a generarlo; nunca lo edites a mano. Si un número cambia, explica el motivo en el pull request. Una funcionalidad nueva (un script, una verificación, una figura) llega con una prueba en `tests/`, añadida en el mismo pull request; el CI ejecuta la suite en cada pull request.
 2. **Nunca reescribas la versión archivada.** La versión 1.0.0 (etiqueta `v1.0.0`, DOI 10.5281/zenodo.19244059) permanece tal como se archivó; una corrección va en un commit nuevo, con el motivo, sin modificar la versión archivada.
 3. **Mantén las ejecuciones deterministas.** Un cambio en la simulación debe conservar el mismo resultado para la misma semilla, y un cambio de comportamiento necesita una prueba en `tests/test_simulation.py`.
 4. **Sin datos privados.** Sin rutas personales, tokens ni correos electrónicos privados; la única excepción son los metadatos públicos de autoría.
