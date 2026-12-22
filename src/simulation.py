@@ -3,7 +3,7 @@ TechGrowth — Simulação DES do pipeline Kafka → Flink → Iceberg.
 
 Modela produtor Kafka com taxa variável (Poisson), Consumer Group Flink
 com processamento log-normal por célula, Sink Iceberg, Cell-Based
-Architecture com shuffle sharding e injeção de partições PACELC.
+Architecture com atribuição round-robin e injeção de partições PACELC.
 
 References
 ----------
@@ -11,13 +11,11 @@ References
 .. [2] Abadi, D. J. (2012). DOI: 10.1109/MC.2012.33
 .. [3] Wang, G. et al. (2021). DOI: 10.1145/3448016.3457556
 .. [4] Dean, J. & Barroso, L. A. (2013). DOI: 10.1145/2408776.2408794
-.. [5] MacCárthaigh, C. (2019). Shuffle sharding. AWS Builders' Library.
 """
 
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Dict, List, Tuple
 
 import numpy as np
 import simpy
@@ -40,9 +38,9 @@ class TechGrowthPipelineSimulation:
         self.rng = np.random.RandomState(config.seed)
         self.partition_rng = np.random.RandomState(config.seed + 7)
         self.env = simpy.Environment()
-        self.results: List[EventRecord] = []
-        self.partition_log: List[PartitionEvent] = []
-        self.consumer_lag: List[Tuple[float, int]] = []
+        self.results: list[EventRecord] = []
+        self.partition_log: list[PartitionEvent] = []
+        self.consumer_lag: list[tuple[float, int]] = []
         self._pending_events = 0
         self._event_counter = 0
 
@@ -65,10 +63,9 @@ class TechGrowthPipelineSimulation:
 
     def _assign_cell(self, event_id: int) -> int:
         """
-        Shuffle sharding: atribui evento a célula via hash.
+        Round-robin assignment: célula = event_id % num_cells.
 
-        Com C(10,2) = 45 combinações, o blast radius de uma partição
-        é limitado a 1/10 do tráfego (MacCárthaigh, 2019).
+        A atribuição é por evento, sem afinidade por chave.
         """
         return event_id % self.config.num_cells
 
@@ -85,7 +82,7 @@ class TechGrowthPipelineSimulation:
         )
         iceberg_latency = self.rng.lognormal(
             mean=np.log(self.config.iceberg_commit_ms),
-            sigma=0.3,
+            sigma=self.config.iceberg_latency_sigma,
         )
         total = base_latency + iceberg_latency
 
@@ -165,8 +162,7 @@ class TechGrowthPipelineSimulation:
         Injeta partições de rede para validação PACELC (Abadi, 2012).
 
         Processo de Poisson independente: ~1 partição a cada 30s,
-        duração de 2s, afetando UMA célula por vez para demonstrar
-        blast radius limitado via shuffle sharding.
+        duração de 2s, afetando UMA célula por vez.
         """
         if not self.config.partition_enabled:
             return
@@ -194,7 +190,7 @@ class TechGrowthPipelineSimulation:
             yield self.env.timeout(self.config.partition_duration_ms)
             self._cell_partitioned[affected_cell] = False
 
-    def run(self) -> Dict:
+    def run(self) -> dict:
         """
         Executa simulação completa e retorna métricas consolidadas.
 
@@ -202,7 +198,7 @@ class TechGrowthPipelineSimulation:
         -------
         dict
             Métricas: total_events, sla_compliance_pct, percentis,
-            throughput, partitions_injected, little_law_L, etc.
+            throughput, partitions_injected, etc.
         """
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Iniciando simulação DES...")
         print(f"  Seed: {self.config.seed}")
@@ -227,7 +223,7 @@ class TechGrowthPipelineSimulation:
 
         return self._compute_metrics()
 
-    def _compute_metrics(self) -> Dict:
+    def _compute_metrics(self) -> dict:
         """Computa métricas consolidadas da simulação."""
         if not self.results:
             return {"error": "Nenhum evento processado"}
@@ -264,9 +260,6 @@ class TechGrowthPipelineSimulation:
                 if len(partition_events) > 1
                 else 0.0
             ),
-            "little_law_L": float(
-                np.mean(latencies / 1000.0) * self.config.burst_rate_eps
-            ),
             "config": {
                 "seed": self.config.seed,
                 "sim_duration_ms": self.config.sim_duration_ms,
@@ -281,7 +274,7 @@ class TechGrowthPipelineSimulation:
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Simulação concluída.")
         print(f"  Eventos processados: {metrics['total_events']:,}")
         print(
-            f"  Conformidade SLA ({sla / 1000:.0f}s): "
+            f"  Conformidade SLA ({sla:.0f} ms): "
             f"{metrics['sla_compliance_pct']:.1f}%"
         )
         print(f"  Latência P50: {metrics['p50_latency_ms']:.1f} ms")
@@ -292,10 +285,6 @@ class TechGrowthPipelineSimulation:
         print(
             f"  SLA durante partição: "
             f"{metrics['sla_compliance_during_partition_pct']:.1f}%"
-        )
-        print(
-            f"  Lei de Little L (burst): "
-            f"{metrics['little_law_L']:.0f} eventos simultâneos"
         )
 
         return metrics

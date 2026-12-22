@@ -24,6 +24,7 @@ output/*.pdf
 output/*.json
 output/*.md
 !output/.gitkeep
+!output/multi_seed.json
 
 # OS
 .DS_Store

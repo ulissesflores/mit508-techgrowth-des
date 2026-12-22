@@ -16,11 +16,11 @@ import json
 import os
 import warnings
 from datetime import datetime
-from typing import TYPE_CHECKING, Dict
+from typing import TYPE_CHECKING
 
 import matplotlib.pyplot as plt
-import matplotlib.ticker as ticker  # noqa: F401
 import numpy as np
+from matplotlib import ticker  # noqa: F401
 
 if TYPE_CHECKING:
     from src.simulation import TechGrowthPipelineSimulation
@@ -66,7 +66,7 @@ class ReportGenerator:
         self.output_dir = output_dir
         os.makedirs(output_dir, exist_ok=True)
 
-    def generate_all(self, metrics: Dict) -> None:
+    def generate_all(self, metrics: dict) -> None:
         """Gera todos os gráficos e o relatório consolidado."""
         print(f"\n[{datetime.now().strftime('%H:%M:%S')}] Gerando gráficos...")
 
@@ -135,7 +135,7 @@ class ReportGenerator:
             color="black",
             linestyle="--",
             linewidth=1,
-            label=f"SLA ({self.sim.config.sla_target_ms / 1000:.0f}s)",
+            label=f"SLA ({self.sim.config.sla_target_ms:.0f} ms)",
         )
         ax.axvspan(
             self.sim.config.burst_start_ms / 1000,
@@ -214,13 +214,14 @@ class ReportGenerator:
             color="black",
             linestyle="--",
             linewidth=1,
-            label=f"SLA ({sla / 1000:.0f}s)",
+            label=f"SLA ({sla:.0f} ms)",
         )
 
         compliance = np.mean(np.array(all_latencies) <= sla) * 100
         ax.annotate(
             f"Conformidade geral: {compliance:.1f}% ≤ SLA",
-            xy=(sla * 0.7, 0.5),
+            xy=(0.02, 0.9),
+            xycoords="axes fraction",
             fontsize=11,
             fontweight="bold",
             color="#2171b5",
@@ -232,7 +233,8 @@ class ReportGenerator:
             )
             ax.annotate(
                 f"Durante partição: {part_compliance:.1f}% ≤ SLA",
-                xy=(sla * 0.7, 0.4),
+                xy=(0.02, 0.83),
+                xycoords="axes fraction",
                 fontsize=11,
                 fontweight="bold",
                 color="#e34a33",
@@ -242,7 +244,7 @@ class ReportGenerator:
         ax.set_xlabel("Latência end-to-end (ms)")
         ax.set_ylabel("Probabilidade acumulada")
         ax.set_title(
-            "Figura 2 — ECDF de Latência: Conformidade com SLA de 5 Minutos"
+            f"Figura 2 — ECDF de Latência: Conformidade com SLA de {sla:.0f} ms"
         )
         ax.legend(loc="lower right", framealpha=0.9)
 
@@ -254,7 +256,7 @@ class ReportGenerator:
         """
         Figura 3 — Consumer Lag do Kafka ao Longo do Tempo.
 
-        Profundidade de fila com marcação da Lei de Little (L = λW).
+        Profundidade de fila (eventos pendentes) a cada chegada.
         """
         fig, ax = plt.subplots(figsize=(14, 6))
 
@@ -272,17 +274,6 @@ class ReportGenerator:
             label="Burst Black Friday",
         )
 
-        little_l = self.sim.config.burst_rate_eps * np.mean(
-            [r.end_to_end_latency_ms / 1000 for r in self.sim.results]
-        )
-        ax.axhline(
-            y=little_l,
-            color="green",
-            linestyle="--",
-            linewidth=1.5,
-            label=f"Lei de Little: L = λW ≈ {little_l:.0f}",
-        )
-
         for pe in self.sim.partition_log:
             ax.axvspan(
                 pe.start_ms / 1000,
@@ -295,8 +286,7 @@ class ReportGenerator:
         ax.set_xlabel("Tempo (s)")
         ax.set_ylabel("Consumer Lag (eventos pendentes)")
         ax.set_title(
-            "Figura 3 — Consumer Lag do Kafka: "
-            "Profundidade de Fila e Lei de Little"
+            "Figura 3 — Consumer Lag do Kafka: Profundidade de Fila"
         )
         ax.legend(loc="upper left", framealpha=0.9)
 
@@ -365,7 +355,7 @@ class ReportGenerator:
         ax.set_ylabel("Eventos por segundo (eps)")
         ax.set_title(
             "Figura 4 — Throughput Efetivo: "
-            "Sustentação sob Burst de Black Friday"
+            "Burst de Black Friday"
         )
         ax.legend(loc="upper right", framealpha=0.9)
 
@@ -377,7 +367,7 @@ class ReportGenerator:
         """
         Figura 5 — Distribuição de Latência por Célula (Violin Plot).
 
-        Demonstra isolamento via Cell-Based Architecture. Células
+        Latência por célula (atribuição round-robin). Células
         afetadas por partição marcadas com ★ e cor vermelha.
         """
         fig, ax = plt.subplots(figsize=(14, 6))
@@ -421,7 +411,7 @@ class ReportGenerator:
             color="black",
             linestyle="--",
             linewidth=1,
-            label="SLA (300s)",
+            label=f"SLA ({self.sim.config.sla_target_ms:.0f} ms)",
         )
         ax.set_ylabel("Latência end-to-end (ms) — escala log")
         ax.set_title(
@@ -483,7 +473,7 @@ class ReportGenerator:
         partition_compliance = (
             np.mean(np.array(partition_lat) <= sla) * 100
             if partition_lat
-            else 100.0
+            else float("nan")
         )
 
         bars = ax2.bar(
@@ -516,8 +506,8 @@ class ReportGenerator:
             )
 
         fig.suptitle(
-            "Figura 6 — Impacto das Partições de Rede: "
-            "Validação Empírica do PACELC",
+            "Figura 6 — Impacto das Partições de Rede "
+            "(modelo PACELC, simulado)",
             fontsize=13,
             fontweight="bold",
         )
@@ -525,7 +515,7 @@ class ReportGenerator:
         self._save_fig(fig, "fig6_pacelc_impacto")
         print("  ✓ Figura 6 — Impacto PACELC")
 
-    def _save_provenance(self, metrics: Dict) -> None:
+    def _save_provenance(self, metrics: dict) -> None:
         """Salva proveniência experimental em JSON."""
         provenance = {
             "experiment": (
@@ -533,7 +523,6 @@ class ReportGenerator:
             ),
             "author": "Carlos Ulisses Flores",
             "orcid": "0000-0002-6034-7765",
-            "course": "MIT-508 — Data Platform Engineering (AGTU)",
             "timestamp": datetime.now().isoformat(),
             "python_version": "3.10+",
             "dependencies": {
@@ -556,9 +545,6 @@ class ReportGenerator:
                 "tail_latency": (
                     "Dean & Barroso (2013). DOI: 10.1145/2408776.2408794"
                 ),
-                "shuffle_sharding": (
-                    "MacCárthaigh (2019). AWS Builders' Library"
-                ),
                 "cell_architecture": (
                     "AWS (2024). Well-Architected Framework"
                 ),
@@ -570,14 +556,13 @@ class ReportGenerator:
             json.dump(provenance, f, indent=2, ensure_ascii=False)
         print("  ✓ Proveniência experimental (JSON)")
 
-    def _generate_report_md(self, metrics: Dict) -> None:
+    def _generate_report_md(self, metrics: dict) -> None:
         """Gera relatório acadêmico em Markdown (português)."""
-        sla_s = self.sim.config.sla_target_ms / 1000
+        sla = self.sim.config.sla_target_ms
         cfg = self.sim.config
 
-        report = f"""# Relatório de Validação Experimental — TechGrowth DES
+        report = f"""# Relatório da simulação — TechGrowth DES
 
-**Disciplina:** MIT-508 — Data Platform Engineering (AGTU)
 **Autor:** Carlos Ulisses Flores
 **ORCID:** [0000-0002-6034-7765](https://orcid.org/0000-0002-6034-7765)
 **Data:** {datetime.now().strftime('%d/%m/%Y %H:%M')}
@@ -595,7 +580,7 @@ class ReportGenerator:
 | Janela de burst | {cfg.burst_start_ms / 1000:.0f}s – {cfg.burst_end_ms / 1000:.0f}s |
 | Número de células | {cfg.num_cells} |
 | Consumers/célula | {cfg.consumers_per_cell} |
-| SLA alvo | {sla_s:.0f} s ({sla_s / 60:.0f} min) |
+| SLA alvo | {sla:.0f} ms |
 | Partições PACELC | {'Habilitadas' if cfg.partition_enabled else 'Desabilitadas'} |
 | Prob. de partição | {cfg.partition_probability:.3f}/s (~1 a cada {1 / cfg.partition_probability:.0f}s) |
 | Duração da partição | {cfg.partition_duration_ms:.0f} ms |
@@ -614,47 +599,35 @@ class ReportGenerator:
 | Eventos durante partição | {metrics['events_during_partition']} |
 | **SLA durante partição** | **{metrics['sla_compliance_during_partition_pct']:.1f}%** |
 | P99 durante partição | {metrics['p99_during_partition_ms']:.1f} ms |
-| Lei de Little (L = λW) | {metrics['little_law_L']:.0f} eventos simultâneos |
 
 ## 3. Análise
 
 ### 3.1 Conformidade com SLA
 
-A simulação demonstra que a arquitetura celular com {cfg.num_cells} células \
-e {cfg.consumers_per_cell} consumers por célula sustenta \
-**{metrics['sla_compliance_pct']:.1f}% de conformidade com o SLA de \
-{sla_s / 60:.0f} minutos** sob burst de Black Friday \
-({cfg.burst_rate_eps:.0f} eps). O dimensionamento via Lei de Little \
-(L = λW) garante ρ ≈ {cfg.burst_rate_eps / (cfg.num_cells * cfg.consumers_per_cell * (1000 / (cfg.flink_latency_mean_ms + cfg.iceberg_commit_ms))):.2f} \
-durante burst, mantendo estabilidade do sistema de filas.
+Com a semente {cfg.seed}, {metrics['sla_compliance_pct']:.1f}% dos eventos \
+concluídos ficaram dentro do SLA de {sla:.0f} ms. O serviço médio esperado é \
+{cfg.mean_service_ms():.2f} ms; a utilização esperada é \
+{cfg.utilization(cfg.nominal_rate_eps):.3f} no regime nominal e \
+{cfg.utilization(cfg.burst_rate_eps):.3f} no burst ({cfg.burst_rate_eps:.0f} \
+eps). Com utilização acima de 1, a fila cresce durante o burst. Eventos não \
+concluídos até o fim do horizonte não entram nas métricas. A variação entre \
+sementes está em `multi_seed.json`.
 
-### 3.2 Validação PACELC
+### 3.2 Partições de rede
 
-A injeção de {metrics['partitions_injected']} partições de rede demonstrou \
-empiricamente o trade-off PA/EL do teorema PACELC (Abadi, 2012): durante \
-partições, a arquitetura manteve disponibilidade (PA) com latência elevada \
-(P99 = {metrics['p99_during_partition_ms']:.1f} ms vs. \
-{metrics['p99_latency_ms']:.1f} ms geral), resultando em \
-**{metrics['sla_compliance_during_partition_pct']:.1f}% de conformidade SLA** \
-para eventos processados durante partições. O isolamento celular via shuffle \
-sharding (MacCárthaigh, 2019) limitou o blast radius a uma única célula \
-por partição.
-
-### 3.3 Lei de Little
-
-Conforme Little (1961), L = λW. Para λ = {cfg.burst_rate_eps:.0f} eps e W \
-médio de {metrics['mean_latency_ms'] / 1000:.3f}s, o sistema mantém L ≈ \
-{metrics['little_law_L']:.0f} eventos simultâneos em processamento, \
-demonstrando que a capacidade instalada ({cfg.num_cells} × \
-{cfg.consumers_per_cell} = {cfg.num_cells * cfg.consumers_per_cell} \
-consumers) é suficiente para absorver o burst sem crescimento irreversível \
-de fila.
+Foram injetadas {metrics['partitions_injected']} partições. O P99 dos eventos \
+marcados como processados durante partição foi \
+{metrics['p99_during_partition_ms']:.1f} ms (geral: \
+{metrics['p99_latency_ms']:.1f} ms) e a conformidade desses eventos foi \
+{metrics['sla_compliance_during_partition_pct']:.1f}%. A atribuição de célula \
+é round-robin por evento (`event_id % {cfg.num_cells}`), sem afinidade por \
+chave.
 
 ## 4. Artefatos Gerados
 
 - `fig1_latencia_tempo.png/pdf` — Latência ao longo do tempo
 - `fig2_ecdf_latencia.png/pdf` — ECDF com SLA
-- `fig3_consumer_lag.png/pdf` — Consumer lag e Lei de Little
+- `fig3_consumer_lag.png/pdf` — Consumer lag
 - `fig4_throughput.png/pdf` — Throughput efetivo
 - `fig5_violin_celulas.png/pdf` — Distribuição por célula
 - `fig6_pacelc_impacto.png/pdf` — Impacto de partições PACELC
@@ -664,17 +637,15 @@ de fila.
 
 **Referências utilizadas na simulação:**
 
-1. Little, J. D. C. (1961). A Proof for the Queuing Formula: L = λW. \
-*Operations Research*, 9(3), 383-387. DOI: 10.1287/opre.9.3.383
-2. Abadi, D. J. (2012). Consistency Tradeoffs in Modern Distributed \
+1. Abadi, D. J. (2012). Consistency Tradeoffs in Modern Distributed \
 Database System Design. *IEEE Computer*, 45(2), 37-42. DOI: 10.1109/MC.2012.33
-3. Wang, G. et al. (2021). Consistency and Completeness: Rethinking \
+2. Wang, G. et al. (2021). Consistency and Completeness: Rethinking \
 Distributed Stream Processing in Apache Kafka. *SIGMOD '21*, 2602-2613. \
 DOI: 10.1145/3448016.3457556
-4. Dean, J. & Barroso, L. A. (2013). The Tail at Scale. *Communications \
+3. Dean, J. & Barroso, L. A. (2013). The Tail at Scale. *Communications \
 of the ACM*, 56(2), 74-80. DOI: 10.1145/2408776.2408794
-5. MacCárthaigh, C. (2019). Workload isolation using shuffle-sharding. \
-*The Amazon Builders' Library*.
+4. Little, J. D. C. (1961). A Proof for the Queuing Formula: L = λW. \
+*Operations Research*, 9(3), 383-387. DOI: 10.1287/opre.9.3.383
 """
 
         path = f"{self.output_dir}/relatorio_des.md"
