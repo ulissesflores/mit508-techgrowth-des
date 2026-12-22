@@ -6,8 +6,10 @@
 > compliance was guaranteed by configuration (a 300 s target inside a 60 s horizon), the burst regime ran above
 > capacity (utilisation 1.08, not "stable"), the component described as shuffle sharding was round-robin by event,
 > and every figure came from one seed (across seeds 42–51 the p99 ranged from 2.5 s to 6.0 s). The cell and
-> partitioning question is now studied with equal capacity and metric in
-> [mit507-yape-architecture-sim](https://github.com/ulissesflores/mit507-yape-architecture-sim). The original code
+> partitioning question is now studied with equal capacity and metric in the pre-registered paper
+> *The price of isolation: when splitting a service into cells pays off*
+> ([mit507-yape-architecture-sim](https://github.com/ulissesflores/mit507-yape-architecture-sim), concept DOI
+> [10.5281/zenodo.18641335](https://doi.org/10.5281/zenodo.18641335)). The original code
 > remains in this repository's git history (tag `v1.0.0`), as do the paper and appendix, which were added after that
 > tag.
 
