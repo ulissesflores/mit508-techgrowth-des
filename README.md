@@ -119,8 +119,8 @@ Events still unfinished at the end of the horizon (11 to 111 per seed) are not i
 
 If you use this repository in academic or technical work, cite the released software artifact:
 
-- DOI: [10.5281/zenodo.19244059](https://doi.org/10.5281/zenodo.19244059)
-- Citation metadata: [CITATION.cff](./CITATION.cff)
+- DOI of all versions (resolves to the latest): [10.5281/zenodo.19244058](https://doi.org/10.5281/zenodo.19244058); the archived v1.0.0 is [10.5281/zenodo.19244059](https://doi.org/10.5281/zenodo.19244059)
+- Citation metadata: [CITATION.cff](./CITATION.cff), [codemeta.json](./codemeta.json), [.zenodo.json](./.zenodo.json)
 
 ```bibtex
 @misc{flores2026techgrowth,
@@ -128,7 +128,7 @@ If you use this repository in academic or technical work, cite the released soft
   title     = {TechGrowth DES: Stochastic Simulation of Kafka-Flink-Iceberg Pipeline with PACELC Network Partition Injection},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.19244059},
+  doi       = {10.5281/zenodo.19244058},
   url       = {https://github.com/ulissesflores/mit508-techgrowth-des}
 }
 ```

@@ -1,0 +1,37 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "name": "TechGrowth DES: Stochastic Simulation of Kafka-Flink-Iceberg Pipeline with PACELC Network Partition Injection",
+  "description": "Discrete-event simulation (SimPy) of a Kafka, Flink and Iceberg pipeline for a high-growth e-commerce platform, under PACELC-style network partitions and a Black Friday burst. It reports latency against a 300 ms SLA, with per-seed results for seeds 42 to 51, a Little's Law check in a stable regime and six generated figures.",
+  "codeRepository": "https://github.com/ulissesflores/mit508-techgrowth-des",
+  "author": [
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0000-0002-6034-7765",
+      "givenName": "Carlos Ulisses",
+      "familyName": "Flores",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "Codex Hash Research Laboratory"
+      }
+    }
+  ],
+  "license": "https://spdx.org/licenses/Apache-2.0",
+  "version": "1.1.0",
+  "identifier": "https://doi.org/10.5281/zenodo.19244058",
+  "keywords": [
+    "e-commerce",
+    "simulation",
+    "simpy",
+    "discrete-event-simulation",
+    "cell-based-architecture",
+    "round-robin-assignment",
+    "queueing-theory",
+    "little-law",
+    "pacelc",
+    "data-lakehouse",
+    "kafka",
+    "flink",
+    "iceberg"
+  ]
+}
