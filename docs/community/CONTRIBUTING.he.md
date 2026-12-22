@@ -21,8 +21,8 @@ pip install -r requirements.txt   # Python 3.10, 3.11 or 3.12; ruff is pinned in
 לאחר כל שינוי, כל השלבים הבאים חייבים לעבור בהצלחה (אלו השלבים שמערכת ה־CI מריצה):
 
 ```bash
-ruff check src/ tests/ scripts/
-pytest tests/ -v --tb=short
+ruff check src/ tests/ scripts/ assets/
+pytest tests/ assets/brand -v --tb=short
 python -m src.main   # the full run; the CI runs a 5-second version of it
 ```
 
