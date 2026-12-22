@@ -21,8 +21,8 @@ pip install -r requirements.txt   # Python 3.10, 3.11 o 3.12; la versione di ruf
 Ogni modifica deve lasciare verdi tutti i passaggi seguenti (è ciò che esegue la CI):
 
 ```bash
-ruff check src/ tests/ scripts/
-pytest tests/ -v --tb=short
+ruff check src/ tests/ scripts/ assets/
+pytest tests/ assets/brand -v --tb=short
 python -m src.main   # l'esecuzione completa; la CI ne esegue una versione di 5 secondi
 ```
 

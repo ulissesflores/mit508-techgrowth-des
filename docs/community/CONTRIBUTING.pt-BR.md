@@ -21,8 +21,8 @@ pip install -r requirements.txt   # Python 3.10, 3.11 ou 3.12; o ruff está fixa
 Toda mudança deve deixar todos os itens abaixo verdes (é o que o CI executa):
 
 ```bash
-ruff check src/ tests/ scripts/
-pytest tests/ -v --tb=short
+ruff check src/ tests/ scripts/ assets/
+pytest tests/ assets/brand -v --tb=short
 python -m src.main   # a execução completa; o CI roda uma versão de 5 segundos dela
 ```
 

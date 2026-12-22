@@ -32,10 +32,10 @@ jobs:
           pip install -r requirements.txt
 
       - name: Lint with ruff
-        run: ruff check src/ tests/ scripts/
+        run: ruff check src/ tests/ scripts/ assets/
 
       - name: Run tests
-        run: pytest tests/ -v --tb=short
+        run: pytest tests/ assets/brand -v --tb=short
 
       - name: Run mini simulation (5s)
         run: |
