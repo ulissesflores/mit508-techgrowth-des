@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-it-dark.svg">
-  <img src="assets/brand/banner-it-light.svg" alt="Picco oltre la capacità: la maggior parte degli eventi manca lo SLA. Nello scenario di 60 s, il 19,1% degli eventi rispetta lo SLA di 300 ms. Il solo seme porta il p99 da 2,5 a 6,0 s." width="900">
+  <img src="assets/brand/banner-it-light.svg" alt="Picco oltre la capacità: la maggior parte degli eventi manca lo SLA. Nello scenario di 60 s, il 19,1% degli eventi completati rispetta lo SLA di 300 ms. Seme e partizioni portano il p99 da 2,5 a 6,0 s." width="900">
 </picture>
 
 [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · **Italiano** · [עברית](README.he.md)
@@ -21,13 +21,14 @@
 > [!IMPORTANT]
 > **Riscontro.** In questo modello il picco supera la capacità e il 19,1% degli eventi completati rispetta lo SLA di
 > 300 ms (media di dieci semi). Cambiando solo il seme, la latenza p99 passa da 2,5 s a 6,0 s: un valore ottenuto da un
-> solo seme non è un risultato. Il modello non separa quanto del mancato rispetto dipenda dal sovraccarico, dalle
+> solo seme non è un risultato. Il seme estrae anche le partizioni di rete: nessuna nell’esecuzione con il p99 più basso, quattro
+> in quella con il più alto. Il modello non separa quanto del mancato rispetto dipenda dal sovraccarico, dalle
 > partizioni e dalla variabilità del tempo di servizio.
 
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-it-dark.svg">
-  <img src="assets/brand/cards-it-light.svg" alt="19,1% degli eventi completati rispetta lo SLA di 300 ms in 60 s; 17,0–21,8% per seme; 3,9 s p99 medio di 10 semi, con soglia di 0,3 s; da 2,5 a 6,0 s per seme; 1,08 uso atteso della capacità: 5.800 eventi/s contro circa 5.350, senza partizioni; 2,4x maggiore su minore p99 dei 10 semi; un seme non è un risultato" width="900">
+  <img src="assets/brand/cards-it-light.svg" alt="19,1% degli eventi completati rispetta lo SLA di 300 ms in 60 s; 17,0–21,8% per seme; 3,9 s p99 medio di 10 semi, con soglia di 0,3 s; da 2,5 a 6,0 s per seme; 1,08 uso atteso della capacità nel picco: 5.800 eventi/s contro circa 5.350, senza partizioni; 2,4x maggiore su minore p99 dei 10 semi; un seme non è un risultato" width="900">
 </picture>
 </p>
 
@@ -38,7 +39,7 @@
    e partizioni iniettate (`src/`).
 2. **Risultati che includono la propria variabilità**: p50, p99 e rispetto dello SLA per ciascun seme da 42 a 51, con la
    media tra i semi e un intervallo al 95% per tale media basato sulla t di Student, in `output/multi_seed.json`.
-3. **Verifiche eseguibili con un solo comando**: 15 test sulla configurazione, sull’assegnazione, sul tasso di arrivo, sulla legge
+3. **Verifiche che puoi eseguire**: 15 test sulla configurazione, sull’assegnazione, sul tasso di arrivo, sulla legge
    di Little in regime stabile e sulla metrica dello SLA, e una nuova esecuzione che rigenera la tabella byte per byte.
 
 ## Il modello in sintesi
@@ -106,14 +107,14 @@ docker run -v "$(pwd)/output:/app/output" techgrowth-des
 
 Semi 42–51, SLA di latenza di 300 ms, eventi completati entro l’orizzonte di 60 secondi:
 
-| Metrica | Media | CI al 95% (t di Student, n = 10) | Intervallo tra i semi |
+| Metrica | Media | IC al 95% (t di Student, n = 10) | Intervallo tra i semi |
 |---|---|---|---|
 | Latenza p50 | 1.164 ms | da 1.087 a 1.240 ms | da 1.020 a 1.364 ms |
 | Latenza p99 | 3.865 ms | da 2.927 a 4.803 ms | da 2.479 a 5.982 ms |
 | Rispetto dello SLA di 300 ms | 19,1% | da 18,0 a 20,1% | da 17,0 a 21,8% |
 
 I percentili escludono gli eventi non completati alla fine dell’orizzonte (da 11 a 111 per seme), tra cui
-gli eventi in servizio. Includerli potrebbe spostare i percentili in entrambe le direzioni. Le figure e
+gli eventi in servizio. Includerli potrebbe spostare i percentili in entrambe le direzioni. Le figure in `output/` e
 `output/relatorio_des.md` descrivono il seme 42.
 
 <p align="center">
@@ -128,9 +129,9 @@ gli eventi in servizio. Includerli potrebbe spostare i percentili in entrambe le
 | Si afferma | Non si afferma |
 |---|---|
 | In questa configurazione il picco supera la capacità e il 19,1% degli eventi completati rispetta lo SLA di 300 ms (media di 10 semi). | Che il solo sovraccarico causi le violazioni. Non si distinguono gli effetti delle partizioni, degli eventi nella coda della distribuzione e della variabilità del tempo di servizio. |
-| Cambiando solo il seme il p99 varia tra 2,5 s e 6,0 s, quindi una sola esecuzione non costituisce un risultato. | Che sia stata svolta un’analisi di sensibilità. È stata eseguita una sola configurazione e i dieci semi mostrano la variabilità campionaria, non l’incertezza dei parametri. |
+| Cambiando solo il seme il p99 varia tra 2,5 s e 6,0 s, quindi una sola esecuzione non costituisce un risultato. | Che sia stata svolta un’analisi di sensibilità. È stata eseguita una sola configurazione e i dieci semi mostrano la variabilità campionaria, comprese da 0 a 4 partizioni iniettate per esecuzione, non l’incertezza dei parametri. |
 | L’intervallo è un intervallo al 95% basato sulla t di Student per la media su 10 semi. | Che i flussi casuali siano disgiunti. Il flusso delle partizioni del seme `s` ha lo stesso stato iniziale del flusso principale del seme `s + 7`. |
-| Gli eventi sono assegnati alle celle con round-robin in base al numero dell’evento. | Che si usino shuffle sharding o affinità per chiave, né si afferma alcunché sull’isolamento delle celle. [Un articolo successivo](https://doi.org/10.5281/zenodo.25533200) studia tale questione. |
+| Gli eventi sono assegnati alle celle con round-robin in base al numero dell’evento. | Che si usino shuffle sharding o affinità per chiave, né alcuna conclusione sull’isolamento delle celle. [Un articolo successivo](https://doi.org/10.5281/zenodo.25533200) studia tale questione. |
 | Una partizione moltiplica per 50 il tempo di servizio del lavoro che inizia in una cella nell’arco di 2 s. | Che si scelga tra coerenza e disponibilità. Qui non si modella il compromesso PACELC in sé. |
 | Le latenze riguardano gli eventi completati entro l’orizzonte. | Quali siano le latenze degli eventi non completati a 60 s, da 11 a 111 per seme, tra cui gli eventi in servizio. |
 
@@ -192,4 +193,6 @@ I riferimenti principali includono la legge di Little, i compromessi PACELC, la 
 
 Il `mit508` nel nome del repository è un codice di corso della American Global Tech University, senza legami con il
 Massachusetts Institute of Technology. La versione 1.0.0 era un lavoro di corso: il 100% di rispetto veniva da un
-obiettivo di 300 s in un’esecuzione di 60 s, e ogni valore da un solo seme. I risultati qui sopra la sostituiscono.
+obiettivo di 300 s in un’esecuzione di 60 s, e ogni valore da un solo seme. Dichiarava
+anche lo shuffle sharding, ma il codice faceva round-robin, e un picco stabile, ma la domanda supera la capacità. I
+risultati qui sopra la sostituiscono.

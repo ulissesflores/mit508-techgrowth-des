@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-pt-BR-dark.svg">
-  <img src="assets/brand/banner-pt-BR-light.svg" alt="Pico acima da capacidade: a maioria dos eventos perde o SLA. No cenário de 60 s, 19,1% dos eventos cumprem o SLA de 300 ms. Só a semente leva o p99 de 2,5 a 6,0 s." width="900">
+  <img src="assets/brand/banner-pt-BR-light.svg" alt="Pico acima da capacidade: a maioria dos eventos perde o SLA. No cenário de 60 s, 19,1% dos eventos concluídos cumprem o SLA de 300 ms. Semente e partições levam o p99 de 2,5 a 6,0 s." width="900">
 </picture>
 
 [English](README.md) · **Português (Brasil)** · [Español](README.es.md) · [Italiano](README.it.md) · [עברית](README.he.md)
@@ -21,13 +21,14 @@
 > [!IMPORTANT]
 > **Resultado.** Neste modelo, o pico excede a capacidade, e 19,1% dos eventos concluídos cumprem o SLA de 300 ms
 > (média de dez sementes). Mudar só a semente leva a latência p99 de 2,5 s a 6,0 s: um número de uma única semente
-> não é um resultado. O modelo não separa quanto do descumprimento se deve à sobrecarga, às partições e à
+> não é um resultado. A semente também sorteia as partições de rede: nenhuma na execução de menor p99, quatro na de
+> maior. O modelo não separa quanto do descumprimento se deve à sobrecarga, às partições e à
 > variabilidade do tempo de serviço.
 
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-pt-BR-dark.svg">
-  <img src="assets/brand/cards-pt-BR-light.svg" alt="19,1% dos eventos concluídos cumprem o SLA de 300 ms em 60 s; 17,0 a 21,8% por semente; 3,9 s p99 médio de 10 sementes, contra limiar de 0,3 s; 2,5 a 6,0 s por semente; 1,08 uso esperado da capacidade: 5.800 eventos/s contra cerca de 5.350, sem partições; 2,4x maior sobre menor p99 das 10 sementes; uma semente não é um resultado" width="900">
+  <img src="assets/brand/cards-pt-BR-light.svg" alt="19,1% dos eventos concluídos cumprem o SLA de 300 ms em 60 s; 17,0 a 21,8% por semente; 3,9 s p99 médio de 10 sementes, contra limiar de 0,3 s; 2,5 a 6,0 s por semente; 1,08 uso esperado da capacidade no pico: 5.800 eventos/s contra cerca de 5.350, sem partições; 2,4x maior sobre menor p99 das 10 sementes; uma semente não é um resultado" width="900">
 </picture>
 </p>
 
@@ -38,7 +39,7 @@
    uma perturbação na cauda da distribuição de latência e injeção de partições (`src/`).
 2. **Resultados que mostram a própria variabilidade**: p50, p99 e cumprimento do SLA por semente, de 42 a 51, com a
    média entre sementes e um intervalo de confiança de 95% para essa média com a distribuição t de Student, em `output/multi_seed.json`.
-3. **Verificações executáveis com um único comando**: 15 testes da configuração, da atribuição dos eventos às células, da taxa de chegada, da
+3. **Verificações que você pode executar**: 15 testes da configuração, da atribuição dos eventos às células, da taxa de chegada, da
    Lei de Little em regime estável e da métrica do SLA, além de uma reexecução que regenera a tabela byte por byte.
 
 ## Visão geral do modelo
@@ -113,7 +114,7 @@ Sementes 42–51, SLA de latência de 300 ms, eventos concluídos dentro do hori
 | Cumprimento do SLA de 300 ms | 19,1% | 18,0 a 20,1% | 17,0 a 21,8% |
 
 Os percentis excluem os eventos ainda não concluídos ao fim do horizonte (11 a 111 por semente), entre eles
-eventos em atendimento. Incluí-los poderia elevar ou reduzir os percentis. As figuras e o arquivo
+eventos em atendimento. Incluí-los poderia elevar ou reduzir os percentis. As figuras de `output/` e o arquivo
 `output/relatorio_des.md` descrevem a semente 42.
 
 <p align="center">
@@ -128,7 +129,7 @@ eventos em atendimento. Incluí-los poderia elevar ou reduzir os percentis. As f
 | O que se afirma | O que não se afirma |
 |---|---|
 | Nesta configuração, o pico excede a capacidade e 19,1% dos eventos concluídos cumprem o SLA de 300 ms (média de 10 sementes). | Que a sobrecarga por si só causa o descumprimento. Não se distinguem os efeitos das partições, dos eventos de cauda e da variabilidade do tempo de serviço. |
-| Alterar apenas a semente faz o p99 variar entre 2,5 s e 6,0 s, portanto uma única execução não constitui um resultado. | Que houve análise de sensibilidade. Executou-se uma única configuração. As dez sementes mostram a variabilidade amostral, não a incerteza dos parâmetros. |
+| Alterar apenas a semente faz o p99 variar entre 2,5 s e 6,0 s, portanto uma única execução não constitui um resultado. | Que houve análise de sensibilidade. Executou-se uma única configuração. As dez sementes mostram a variabilidade amostral, incluindo de 0 a 4 partições injetadas por execução, não a incerteza dos parâmetros. |
 | O intervalo é um intervalo de confiança de 95% com a distribuição t de Student para a média de 10 sementes. | Que os fluxos de números aleatórios são disjuntos. O fluxo de partições da semente `s` tem o mesmo estado inicial que o fluxo principal da semente `s + 7`. |
 | Os eventos são atribuídos às células por round-robin com base no número do evento. | Que se usa shuffle sharding ou afinidade por chave, ou qualquer afirmação sobre isolamento de células. [Um artigo posterior](https://doi.org/10.5281/zenodo.25533200) estuda essa questão. |
 | Uma partição multiplica por 50 o tempo de serviço das tarefas que começam em uma célula durante 2 s. | Que há uma escolha entre consistência e disponibilidade. Nada aqui modela o compromisso em si descrito pelo PACELC. |
@@ -192,4 +193,6 @@ As principais referências incluem a Lei de Little, os compromissos do PACELC, a
 
 O `mit508` no nome do repositório é um código de disciplina da American Global Tech University, sem vínculo com o
 Massachusetts Institute of Technology. A versão 1.0.0 foi trabalho de curso: o cumprimento de 100% vinha de uma
-meta de 300 s numa execução de 60 s, e todo número, de uma só semente. Os resultados acima a substituem.
+meta de 300 s numa execução de 60 s, e todo número, de uma só semente. Ela também
+afirmava usar shuffle sharding, mas o código fazia round-robin, e dava o pico como estável, mas a demanda excede a
+capacidade. Os resultados acima a substituem.

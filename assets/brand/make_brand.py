@@ -428,12 +428,12 @@ SPEC = {
     "text": {
         "en": dict(
             title="A burst above capacity: most events miss the SLA",
-            tag="Over the 60 s scenario {sla}% of events meet the 300 ms SLA. The seed alone moves the p99 from {lo} to {hi} s.",
+            tag="Over the 60 s scenario {sla}% of completed events meet the 300 ms SLA. Seed and partition draw move the p99 from {lo} to {hi} s.",
             chips="SimPy discrete-event simulation  ·  Kafka, Flink, Iceberg  ·  one command per result",
             cards=[
                 "of completed events meet the 300 ms SLA in 60 s; {slo} to {shi}% by seed",
                 "mean p99 of {n} seeds, against a 0.3 s threshold; {lo} to {hi} s by seed",
-                "expected use of capacity: {rate} events/s against about {cap}, without partitions",
+                "expected use of capacity in the burst: {rate} events/s against {cap}, no partitions",
                 "largest over smallest p99 of the {n} seeds; one seed is not a result",
             ],
             chart_title="p99 latency of each seed in the Black Friday scenario, against the 0.3 s event-level SLA threshold (s)",
@@ -441,12 +441,12 @@ SPEC = {
         ),
         "pt-BR": dict(
             title="Pico acima da capacidade: a maioria dos eventos perde o SLA",
-            tag="No cenário de 60 s, {sla}% dos eventos cumprem o SLA de 300 ms. Só a semente leva o p99 de {lo} a {hi} s.",
+            tag="No cenário de 60 s, {sla}% dos eventos concluídos cumprem o SLA de 300 ms. Semente e partições levam o p99 de {lo} a {hi} s.",
             chips="simulação de eventos discretos em SimPy  ·  Kafka, Flink, Iceberg  ·  um comando por resultado",
             cards=[
                 "dos eventos concluídos cumprem o SLA de 300 ms em 60 s; {slo} a {shi}% por semente",
                 "p99 médio de {n} sementes, contra limiar de 0,3 s; {lo} a {hi} s por semente",
-                "uso esperado da capacidade: {rate} eventos/s contra cerca de {cap}, sem partições",
+                "uso esperado no pico: {rate} eventos/s contra cerca de {cap}, sem partições",
                 "maior sobre menor p99 das {n} sementes; uma semente não é um resultado",
             ],
             chart_title="Latência p99 de cada semente no cenário de Black Friday, contra o limiar de SLA de 0,3 s por evento (s)",
@@ -454,12 +454,12 @@ SPEC = {
         ),
         "es": dict(
             title="Pico sobre la capacidad: la mayoría de los eventos incumple el SLA",
-            tag="En el escenario de 60 s, el {sla}% de los eventos cumple el SLA de 300 ms. La semilla sola lleva el p99 de {lo} a {hi} s.",
+            tag="En el escenario de 60 s, el {sla}% de los eventos completados cumple el SLA de 300 ms. Semilla y particiones llevan el p99 de {lo} a {hi} s.",
             chips="simulación de eventos discretos en SimPy  ·  Kafka, Flink, Iceberg  ·  un comando por resultado",
             cards=[
                 "de los eventos completados cumple el SLA de 300 ms en 60 s; {slo} a {shi}% por semilla",
                 "p99 medio de {n} semillas, con umbral de 0,3 s; {lo} a {hi} s por semilla",
-                "uso esperado de la capacidad: {rate} eventos/s frente a unos {cap}, sin particiones",
+                "uso esperado en el pico: {rate} eventos/s frente a unos {cap}, sin particiones",
                 "mayor sobre menor p99 de las {n} semillas; una semilla no es un resultado",
             ],
             chart_title="Latencia p99 de cada semilla en el escenario de Black Friday, frente al umbral de SLA de 0,3 s por evento (s)",
@@ -467,12 +467,12 @@ SPEC = {
         ),
         "it": dict(
             title="Picco oltre la capacità: la maggior parte degli eventi manca lo SLA",
-            tag="Nello scenario di 60 s, il {sla}% degli eventi rispetta lo SLA di 300 ms. Il solo seme porta il p99 da {lo} a {hi} s.",
+            tag="Nello scenario di 60 s, il {sla}% degli eventi completati rispetta lo SLA di 300 ms. Seme e partizioni portano il p99 da {lo} a {hi} s.",
             chips="simulazione a eventi discreti in SimPy  ·  Kafka, Flink, Iceberg  ·  un comando per risultato",
             cards=[
                 "degli eventi completati rispetta lo SLA di 300 ms in 60 s; {slo}–{shi}% per seme",
                 "p99 medio di {n} semi, con soglia di 0,3 s; da {lo} a {hi} s per seme",
-                "uso atteso della capacità: {rate} eventi/s contro circa {cap}, senza partizioni",
+                "uso atteso nel picco: {rate} eventi/s contro circa {cap}, senza partizioni",
                 "maggiore su minore p99 dei {n} semi; un seme non è un risultato",
             ],
             chart_title="Latenza p99 di ciascun seme nello scenario Black Friday, contro la soglia di SLA di 0,3 s per evento (s)",
@@ -480,12 +480,12 @@ SPEC = {
         ),
         "he": dict(
             title="פרץ מעל הקיבולת: רוב האירועים מחמיצים את ה-SLA",
-            tag="בתרחיש של 60 שניות, {sla}% מהאירועים עומדים ב-SLA של ‎300 ms‎. הזרע לבדו מזיז את ה-p99 מ-{lo} ל-{hi} שניות.",
+            tag="בתרחיש של 60 שניות, {sla}% מהאירועים שהושלמו עומדים ב-SLA של 0.3 שניות. הזרע והפיצולים מזיזים את ה-p99 מ-{lo} ל-{hi} שניות.",
             chips="סימולציית אירועים בדידים ב-SimPy  ·  Kafka, Flink, Iceberg  ·  פקודה אחת לכל תוצאה",
             cards=[
                 "מהאירועים שהושלמו עמדו ב-SLA של ‎300 ms‎; ‎{slo}–{shi}%‎ לפי זרע",
-                "שניות: p99 ממוצע של {n} זרעים, מול סף של 0.3; ‎{lo}–{hi}‎ לפי זרע",
-                "ניצול קיבולת צפוי: {rate} אירועים בשנייה מול כ-{cap}, ללא פיצולי רשת",
+                "ממוצע ה-p99 של {n} זרעים, מול סף של 0.3; ‎{lo}–{hi}‎ לפי זרע",
+                "ניצול צפוי בפרץ: {rate} אירועים בשנייה מול כ-{cap}, ללא פיצולי רשת",
                 "היחס בין ה-p99 הגדול לקטן מבין {n} זרעים; זרע אחד אינו תוצאה",
             ],
             chart_title="השהיית p99 של כל זרע בתרחיש Black Friday, מול סף ה-SLA של ‎0.3 s‎ לאירוע (שניות)",
