@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-es-dark.svg">
-  <img src="assets/brand/banner-es-light.svg" alt="TechGrowth DES: durante un pico que supera la capacidad, la mayoría de los eventos incumplen el SLA de 300 ms. La utilización durante el pico es de 1,08, el 19,1% de los eventos cumplen el SLA y el p99 medio es de 3,9 s, de 2,5 a 6,0 s según la semilla" width="900">
+  <img src="assets/brand/banner-es-light.svg" alt="Pico sobre la capacidad: la mayoría de los eventos incumple el SLA. En el escenario de 60 s, el 19,1% de los eventos completados cumple el SLA de 300 ms. La semilla, particiones incluidas, lleva el p99 de 2,5 a 6,0 s." width="900">
 </picture>
 
 [English](README.md) · [Português (Brasil)](README.pt-BR.md) · **Español** · [Italiano](README.it.md) · [עברית](README.he.md)
@@ -19,32 +19,18 @@
 </div>
 
 > [!IMPORTANT]
-> **Hallazgo.** En este modelo, el pico supera la capacidad (utilización de 1,08), por lo que la cola acumulada tiende a crecer
-> durante el pico. En el escenario de 60 segundos, el 19,1% de los eventos completados cumplen el SLA de 300 ms (media de las semillas
-> 42 a 51) y la latencia p99 media es de 3,9 s. Con la misma configuración, el p99 varía entre 2,5 s y 6,0 s al cambiar
-> solo la semilla, una diferencia de un factor de 2,4. Una cifra de una sola semilla no constituye un resultado. El modelo no distingue
-> cuánto contribuyen al incumplimiento la sobrecarga, las particiones y la variabilidad del tiempo de servicio.
+> **Hallazgo.** En este modelo, el pico supera la capacidad y el 19,1% de los eventos completados cumple el SLA de
+> 300 ms (media de diez semillas). Cambiar solo la semilla lleva la latencia p99 de 2,5 s a 6,0 s: una cifra de una
+> sola semilla no es un resultado. La semilla también sortea las particiones de red: ninguna en la ejecución de menor p99,
+> cuatro en la de mayor. El modelo no separa cuánto del incumplimiento se debe a la sobrecarga, a las
+> particiones y a la variabilidad del tiempo de servicio.
 
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-es-dark.svg">
-  <img src="assets/brand/cards-es-light.svg" alt="Cuatro celdas: el 19,1% de los eventos completados cumplen el SLA de 300 ms en el escenario de 60 s. Latencia p99 media de 3,9 s. Utilización esperada de 1,08 durante el pico. Relación de 2,4x entre el mayor y el menor p99 de 10 semillas" width="900">
+  <img src="assets/brand/cards-es-light.svg" alt="19,1% de los eventos completados cumple el SLA de 300 ms en 60 s; 17,0 a 21,8% por semilla; 3,9 s p99 medio de 10 semillas, con umbral de 0,3 s; 2,5 a 6,0 s por semilla; 1,08 uso de la capacidad en el pico: 5.800 eventos/s frente a unos 5.350, sin particiones; 2,4x mayor sobre menor p99 de las 10 semillas; una semilla no es un resultado" width="900">
 </picture>
 </p>
-
-> [!NOTE]
-> **Origen y corrección.** Este repositorio comenzó como una simulación para un curso de posgrado (versión 1.0.0,
-> archivada en [10.5281/zenodo.19244059](https://doi.org/10.5281/zenodo.19244059)). En esa versión, la configuración garantizaba un cumplimiento del SLA del 100%
-> (un objetivo de 300 s dentro de un horizonte de 60 s), el régimen de pico superaba la
-> capacidad (utilización de 1,08, no «estable»), el componente descrito como shuffle sharding era round-robin por evento
-> y todas las cifras procedían de una sola semilla (entre las semillas 42–51 el p99 oscilaba entre 2,5 s y 6,0 s). La cuestión de las celdas
-> y el particionamiento se estudia ahora con la misma capacidad y la misma métrica en el artículo prerregistrado
-> *The price of isolation: when splitting a service into cells pays off*
-> (DOI [10.5281/zenodo.25533200](https://doi.org/10.5281/zenodo.25533200), paquete de replicación
-> [mit507-yape-architecture-sim](https://github.com/ulissesflores/mit507-yape-architecture-sim), DOI de concepto
-> [10.5281/zenodo.18641335](https://doi.org/10.5281/zenodo.18641335)). El código original
-> se conserva en el historial de git de este repositorio (etiqueta `v1.0.0`), al igual que el artículo y el apéndice, añadidos después de esa
-> etiqueta.
 
 ## Aportaciones
 
@@ -53,7 +39,7 @@
    y particiones inyectadas (`src/`).
 2. **Resultados que incluyen su propia variabilidad**: p50, p99 y cumplimiento del SLA por semilla para las semillas 42 a 51, con la
    media entre semillas y un intervalo del 95% para esa media basado en la t de Student, en `output/multi_seed.json`.
-3. **Comprobaciones que se ejecutan con un solo comando**: 15 pruebas de la configuración, la asignación, la tasa de llegada, la ley
+3. **Comprobaciones que puedes ejecutar**: 15 pruebas de la configuración, la asignación, la tasa de llegada, la ley
    de Little en régimen estable y la métrica del SLA, y una nueva ejecución que regenera la tabla byte por byte.
 
 ## El modelo de un vistazo
@@ -121,14 +107,14 @@ docker run -v "$(pwd)/output:/app/output" techgrowth-des
 
 Semillas 42–51, SLA de latencia de 300 ms, eventos completados dentro del horizonte de 60 segundos:
 
-| Métrica | Media | CI del 95% (t de Student, n = 10) | Rango entre semillas |
+| Métrica | Media | IC del 95% (t de Student, n = 10) | Rango entre semillas |
 |---|---|---|---|
 | Latencia p50 | 1.164 ms | 1.087 a 1.240 ms | 1.020 a 1.364 ms |
 | Latencia p99 | 3.865 ms | 2.927 a 4.803 ms | 2.479 a 5.982 ms |
 | Cumplimiento del SLA de 300 ms | 19,1% | 18,0 a 20,1% | 17,0 a 21,8% |
 
 Los percentiles excluyen los eventos que siguen sin completar al final del horizonte (de 11 a 111 por semilla), entre ellos
-los eventos en servicio. Incluirlos podría desplazar los percentiles en cualquier dirección. Las figuras y
+los eventos en servicio. Incluirlos podría desplazar los percentiles en cualquier dirección. Las figuras de `output/` y
 `output/relatorio_des.md` describen la semilla 42.
 
 <p align="center">
@@ -143,9 +129,9 @@ los eventos en servicio. Incluirlos podría desplazar los percentiles en cualqui
 | Se afirma | No se afirma |
 |---|---|
 | En esta configuración el pico supera la capacidad y el 19,1% de los eventos completados cumplen el SLA de 300 ms (media de 10 semillas). | Que la sobrecarga sea la única causa de los incumplimientos. No se separan las particiones, los eventos de la cola de la distribución y la variabilidad del tiempo de servicio. |
-| Cambiar solo la semilla hace variar el p99 entre 2,5 s y 6,0 s, por lo que una sola ejecución no constituye un resultado. | Que se haya realizado un análisis de sensibilidad. Se ejecutó una configuración y las diez semillas muestran la variabilidad del muestreo, no la incertidumbre de los parámetros. |
+| Cambiar solo la semilla hace variar el p99 entre 2,5 s y 6,0 s, por lo que una sola ejecución no constituye un resultado. | Que se haya realizado un análisis de sensibilidad. Se ejecutó una configuración y las diez semillas muestran la variabilidad del muestreo, incluidas de 0 a 4 particiones inyectadas por ejecución, no la incertidumbre de los parámetros. |
 | El intervalo es un intervalo del 95% basado en la t de Student para la media de 10 semillas. | Que los flujos aleatorios sean disjuntos. El flujo de particiones de la semilla `s` tiene el mismo estado inicial que el flujo principal de la semilla `s + 7`. |
-| Los eventos se asignan a las celdas mediante round-robin según el número de evento. | Que se use shuffle sharding o afinidad de claves, ni se afirma nada sobre el aislamiento de las celdas. El artículo citado anteriormente estudia esa cuestión. |
+| Los eventos se asignan a las celdas mediante round-robin según el número de evento. | Que se use shuffle sharding o afinidad de claves, ni conclusión alguna sobre el aislamiento de las celdas. [Un artículo posterior](https://doi.org/10.5281/zenodo.25533200) estudia esa cuestión. |
 | Una partición multiplica por 50 el tiempo de servicio del trabajo que comienza en una celda durante 2 s. | Que se elija entre consistencia y disponibilidad. Aquí no se modela el compromiso de PACELC en sí. |
 | Las latencias cubren los eventos completados dentro del horizonte. | Las latencias de los 11 a 111 eventos por semilla sin completar a los 60 s, que incluyen eventos en servicio. |
 
@@ -175,6 +161,8 @@ docs/       architecture decision records and translated community files
 [![Website](https://img.shields.io/badge/website-ulissesflores.com-black.svg)](https://ulissesflores.com)
 [![Lattes](https://img.shields.io/badge/Lattes-6905246706890561-blue.svg)](https://lattes.cnpq.br/6905246706890561)
 
+[Página del proyecto](https://ulissesflores.com/es/repositorios/mit508-techgrowth-des)
+
 ## Cita
 
 Si utilizas este repositorio en un trabajo académico o técnico, cita el artefacto de software publicado:
@@ -200,3 +188,11 @@ El código y las imágenes generadas se distribuyen bajo [Apache-2.0](LICENSE). 
 ## Referencias
 
 Las referencias principales incluyen la ley de Little, los compromisos de PACELC, la literatura sobre la latencia en la cola de la distribución y trabajos de arquitectura sobre lakehouse y data mesh. Las referencias utilizadas en la simulación se enumeran en `output/relatorio_des.md`.
+
+## Origen y corrección
+
+El `mit508` del nombre del repositorio es un código de asignatura de American Global Tech University, sin vínculo con
+el Massachusetts Institute of Technology. La versión 1.0.0 fue trabajo de curso: el 100% de cumplimiento venía de un
+objetivo de 300 s en una ejecución de 60 s, y cada cifra, de una semilla. También
+afirmaba usar shuffle sharding, pero el código hacía round-robin, y daba el pico por estable, pero la demanda supera la
+capacidad. Los resultados de arriba la sustituyen.

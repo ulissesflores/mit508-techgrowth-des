@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-pt-BR-dark.svg">
-  <img src="assets/brand/banner-pt-BR-light.svg" alt="TechGrowth DES: em um pico acima da capacidade, a maioria dos eventos descumpre o SLA de 300 ms. Durante o pico, a utilização é de 1,08, 19,1% dos eventos cumprem o SLA e o p99 médio é de 3,9 s, variando de 2,5 a 6,0 s conforme a semente" width="900">
+  <img src="assets/brand/banner-pt-BR-light.svg" alt="Pico acima da capacidade: a maioria dos eventos perde o SLA. No cenário de 60 s, 19,1% dos eventos concluídos cumprem o SLA de 300 ms. A semente, partições incluídas, leva o p99 de 2,5 a 6,0 s." width="900">
 </picture>
 
 [English](README.md) · **Português (Brasil)** · [Español](README.es.md) · [Italiano](README.it.md) · [עברית](README.he.md)
@@ -19,32 +19,18 @@
 </div>
 
 > [!IMPORTANT]
-> **Resultado.** Neste modelo, o pico excede a capacidade (utilização de 1,08), de modo que a fila acumulada tende a crescer
-> durante o pico. Ao longo do cenário de 60 segundos, 19,1% dos eventos concluídos cumprem o SLA de 300 ms (média das sementes
-> 42 a 51), e a latência p99 média é de 3,9 s. A mesma configuração produz um p99 de 2,5 s a 6,0 s quando se altera
-> apenas a semente, uma variação por um fator de 2,4. Um número obtido com uma única semente não constitui um resultado.
-> O modelo não distingue quanto do descumprimento se deve à sobrecarga, às partições e à variabilidade do tempo de serviço.
+> **Resultado.** Neste modelo, o pico excede a capacidade, e 19,1% dos eventos concluídos cumprem o SLA de 300 ms
+> (média de dez sementes). Mudar só a semente leva a latência p99 de 2,5 s a 6,0 s: um número de uma única semente
+> não é um resultado. A semente também sorteia as partições de rede: nenhuma na execução de menor p99, quatro na de
+> maior. O modelo não separa quanto do descumprimento se deve à sobrecarga, às partições e à
+> variabilidade do tempo de serviço.
 
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-pt-BR-dark.svg">
-  <img src="assets/brand/cards-pt-BR-light.svg" alt="Quatro células: 19,1% dos eventos concluídos cumprem o SLA de 300 ms no cenário de 60 s. Latência p99 média de 3,9 s. Utilização esperada de 1,08 no pico. Razão de 2,4x entre o maior e o menor p99 entre 10 sementes" width="900">
+  <img src="assets/brand/cards-pt-BR-light.svg" alt="19,1% dos eventos concluídos cumprem o SLA de 300 ms em 60 s; 17,0 a 21,8% por semente; 3,9 s p99 médio de 10 sementes, contra limiar de 0,3 s; 2,5 a 6,0 s por semente; 1,08 uso da capacidade no pico: 5.800 eventos/s contra cerca de 5.350, sem partições; 2,4x maior sobre menor p99 das 10 sementes; uma semente não é um resultado" width="900">
 </picture>
 </p>
-
-> [!NOTE]
-> **Origem e correção.** Este repositório surgiu como uma simulação para uma disciplina de pós-graduação (versão 1.0.0,
-> arquivada em [10.5281/zenodo.19244059](https://doi.org/10.5281/zenodo.19244059)). Nessa versão, o cumprimento de 100% do SLA
-> era garantido pela configuração (uma meta de 300 s em um horizonte de 60 s), o regime de pico excedia a
-> capacidade (utilização de 1,08, não "estável"), o componente descrito como shuffle sharding usava round-robin por evento
-> e todos os números vinham de uma única semente (entre as sementes 42–51, o p99 variou de 2,5 s a 6,0 s). A questão das células e
-> do particionamento é agora estudada com a mesma capacidade e a mesma métrica no artigo pré-registrado
-> *The price of isolation: when splitting a service into cells pays off*
-> (DOI [10.5281/zenodo.25533200](https://doi.org/10.5281/zenodo.25533200); pacote de replicação
-> [mit507-yape-architecture-sim](https://github.com/ulissesflores/mit507-yape-architecture-sim), DOI de conceito
-> [10.5281/zenodo.18641335](https://doi.org/10.5281/zenodo.18641335)). O código original
-> permanece no histórico git deste repositório (tag `v1.0.0`), assim como o artigo e o apêndice, ambos adicionados após essa
-> tag.
 
 ## Contribuições
 
@@ -53,7 +39,7 @@
    uma perturbação na cauda da distribuição de latência e injeção de partições (`src/`).
 2. **Resultados que mostram a própria variabilidade**: p50, p99 e cumprimento do SLA por semente, de 42 a 51, com a
    média entre sementes e um intervalo de confiança de 95% para essa média com a distribuição t de Student, em `output/multi_seed.json`.
-3. **Verificações executáveis com um único comando**: 15 testes da configuração, da atribuição dos eventos às células, da taxa de chegada, da
+3. **Verificações que você pode executar**: 15 testes da configuração, da atribuição dos eventos às células, da taxa de chegada, da
    Lei de Little em regime estável e da métrica do SLA, além de uma reexecução que regenera a tabela byte por byte.
 
 ## Visão geral do modelo
@@ -128,7 +114,7 @@ Sementes 42–51, SLA de latência de 300 ms, eventos concluídos dentro do hori
 | Cumprimento do SLA de 300 ms | 19,1% | 18,0 a 20,1% | 17,0 a 21,8% |
 
 Os percentis excluem os eventos ainda não concluídos ao fim do horizonte (11 a 111 por semente), entre eles
-eventos em atendimento. Incluí-los poderia elevar ou reduzir os percentis. As figuras e o arquivo
+eventos em atendimento. Incluí-los poderia elevar ou reduzir os percentis. As figuras de `output/` e o arquivo
 `output/relatorio_des.md` descrevem a semente 42.
 
 <p align="center">
@@ -143,9 +129,9 @@ eventos em atendimento. Incluí-los poderia elevar ou reduzir os percentis. As f
 | O que se afirma | O que não se afirma |
 |---|---|
 | Nesta configuração, o pico excede a capacidade e 19,1% dos eventos concluídos cumprem o SLA de 300 ms (média de 10 sementes). | Que a sobrecarga por si só causa o descumprimento. Não se distinguem os efeitos das partições, dos eventos de cauda e da variabilidade do tempo de serviço. |
-| Alterar apenas a semente faz o p99 variar entre 2,5 s e 6,0 s, portanto uma única execução não constitui um resultado. | Que houve análise de sensibilidade. Executou-se uma única configuração. As dez sementes mostram a variabilidade amostral, não a incerteza dos parâmetros. |
+| Alterar apenas a semente faz o p99 variar entre 2,5 s e 6,0 s, portanto uma única execução não constitui um resultado. | Que houve análise de sensibilidade. Executou-se uma única configuração. As dez sementes mostram a variabilidade amostral, incluindo de 0 a 4 partições injetadas por execução, não a incerteza dos parâmetros. |
 | O intervalo é um intervalo de confiança de 95% com a distribuição t de Student para a média de 10 sementes. | Que os fluxos de números aleatórios são disjuntos. O fluxo de partições da semente `s` tem o mesmo estado inicial que o fluxo principal da semente `s + 7`. |
-| Os eventos são atribuídos às células por round-robin com base no número do evento. | Que se usa shuffle sharding ou afinidade por chave, ou qualquer afirmação sobre isolamento de células. O artigo citado acima estuda essa questão. |
+| Os eventos são atribuídos às células por round-robin com base no número do evento. | Que se usa shuffle sharding ou afinidade por chave, ou qualquer afirmação sobre isolamento de células. [Um artigo posterior](https://doi.org/10.5281/zenodo.25533200) estuda essa questão. |
 | Uma partição multiplica por 50 o tempo de serviço das tarefas que começam em uma célula durante 2 s. | Que há uma escolha entre consistência e disponibilidade. Nada aqui modela o compromisso em si descrito pelo PACELC. |
 | As latências abrangem os eventos concluídos dentro do horizonte. | As latências dos 11 a 111 eventos por semente não concluídos aos 60 s, entre eles eventos em atendimento. |
 
@@ -175,6 +161,8 @@ docs/       architecture decision records and translated community files
 [![Website](https://img.shields.io/badge/website-ulissesflores.com-black.svg)](https://ulissesflores.com)
 [![Lattes](https://img.shields.io/badge/Lattes-6905246706890561-blue.svg)](https://lattes.cnpq.br/6905246706890561)
 
+[Página do projeto](https://ulissesflores.com/repositorios/mit508-techgrowth-des)
+
 ## Citação
 
 Se usar este repositório em trabalhos acadêmicos ou técnicos, cite o artefato de software publicado:
@@ -200,3 +188,11 @@ O código e as imagens geradas estão sob a licença [Apache-2.0](LICENSE). Os r
 ## Referências
 
 As principais referências incluem a Lei de Little, os compromissos do PACELC, a literatura sobre a cauda da distribuição de latência e trabalhos sobre arquiteturas lakehouse e data mesh. As referências usadas pela simulação estão listadas em `output/relatorio_des.md`.
+
+## Origem e correção
+
+O `mit508` no nome do repositório é um código de disciplina da American Global Tech University, sem vínculo com o
+Massachusetts Institute of Technology. A versão 1.0.0 foi trabalho de curso: o cumprimento de 100% vinha de uma
+meta de 300 s numa execução de 60 s, e todo número, de uma só semente. Ela também
+afirmava usar shuffle sharding, mas o código fazia round-robin, e dava o pico como estável, mas a demanda excede a
+capacidade. Os resultados acima a substituem.

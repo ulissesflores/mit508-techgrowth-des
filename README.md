@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-en-dark.svg">
-  <img src="assets/brand/banner-en-light.svg" alt="TechGrowth DES: under a burst above capacity, most events miss the 300 ms SLA; the burst runs at 1.08 utilisation, 19.1% of events meet the SLA and the p99 averages 3.9 s, from 2.5 to 6.0 s by seed" width="900">
+  <img src="assets/brand/banner-en-light.svg" alt="A burst above capacity: most events miss the SLA. Over the 60 s scenario 19.1% of completed events meet the 300 ms SLA. The seed, partitions included, moves the p99 from 2.5 to 6.0 s." width="900">
 </picture>
 
 **English** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Italiano](README.it.md) · [עברית](README.he.md)
@@ -19,32 +19,18 @@
 </div>
 
 > [!IMPORTANT]
-> **Finding.** In this model the burst runs above capacity (utilisation 1.08), so the backlog tends to grow
-> during the burst. Over the 60-second scenario 19.1% of the completed events meet the 300 ms SLA (mean of seeds
-> 42 to 51), and the p99 latency averages 3.9 s. The same configuration gives a p99 from 2.5 s to 6.0 s depending
-> only on the seed, a 2.4-fold spread: a number from one seed is not a result. The model does not separate how
-> much of the miss comes from the overload, the partitions and the service-time variability.
+> **Finding.** In this model the burst exceeds capacity, and 19.1% of the completed events meet the 300 ms SLA
+> (mean of ten seeds). Changing only the seed moves the p99 latency from 2.5 s to 6.0 s, so a number from one seed
+> is not a result. The seed also draws the network partitions: none in the run with the lowest p99, four in the one with
+> the highest. The model does not separate how much of the miss comes from the overload, the partitions and the
+> service-time variability.
 
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-en-dark.svg">
-  <img src="assets/brand/cards-en-light.svg" alt="Four cells: 19.1% of completed events meet the 300 ms SLA over the 60 s scenario; 3.9 s mean p99 latency; 1.08 expected utilisation in the burst; 2.4x ratio of the largest to the smallest p99 among 10 seeds" width="900">
+  <img src="assets/brand/cards-en-light.svg" alt="19.1% of completed events meet the 300 ms SLA in 60 s; 17.0 to 21.8% by seed; 3.9 s mean p99 of 10 seeds, against a 0.3 s threshold; 2.5 to 6.0 s by seed; 1.08 use of capacity in the burst: 5,800 events/s against about 5,350, no partitions; 2.4x largest over smallest p99 of the 10 seeds; one seed is not a result" width="900">
 </picture>
 </p>
-
-> [!NOTE]
-> **Provenance and correction.** This repository started as a graduate coursework simulation (version 1.0.0,
-> archived at [10.5281/zenodo.19244059](https://doi.org/10.5281/zenodo.19244059)). In that version the 100% SLA
-> compliance was guaranteed by configuration (a 300 s target inside a 60 s horizon), the burst regime ran above
-> capacity (utilisation 1.08, not "stable"), the component described as shuffle sharding was round-robin by event,
-> and every figure came from one seed (across seeds 42–51 the p99 ranged from 2.5 s to 6.0 s). The cell and
-> partitioning question is now studied with equal capacity and metric in the pre-registered paper
-> *The price of isolation: when splitting a service into cells pays off*
-> (DOI [10.5281/zenodo.25533200](https://doi.org/10.5281/zenodo.25533200); replication package
-> [mit507-yape-architecture-sim](https://github.com/ulissesflores/mit507-yape-architecture-sim), concept DOI
-> [10.5281/zenodo.18641335](https://doi.org/10.5281/zenodo.18641335)). The original code
-> remains in this repository's git history (tag `v1.0.0`), as do the paper and appendix, which were added after that
-> tag.
 
 ## What this contributes
 
@@ -53,7 +39,7 @@
    perturbation and injected partitions (`src/`).
 2. **Results that carry their own variability**: per-seed p50, p99 and SLA compliance for seeds 42 to 51, with the
    across-seed mean and a Student-t 95% interval of that mean, in `output/multi_seed.json`.
-3. **Checks you can run in one command**: 15 tests of the configuration, the assignment, the arrival rate, Little's
+3. **Checks you can run**: 15 tests of the configuration, the assignment, the arrival rate, Little's
    Law in a stable regime and the SLA metric, and a rerun that regenerates the table byte for byte.
 
 ## Model at a glance
@@ -128,7 +114,7 @@ Seeds 42–51, latency SLA of 300 ms, events completed within the 60-second hori
 | Compliance with 300 ms SLA | 19.1% | 18.0 to 20.1% | 17.0 to 21.8% |
 
 The percentiles exclude the events still unfinished at the end of the horizon (11 to 111 per seed), which include
-events in service; including them could move the percentiles in either direction. The figures and
+events in service; including them could move the percentiles in either direction. The figures in `output/` and
 `output/relatorio_des.md` describe seed 42.
 
 <p align="center">
@@ -143,9 +129,9 @@ events in service; including them could move the percentiles in either direction
 | Claimed | Not claimed |
 |---|---|
 | In this configuration the burst exceeds capacity and 19.1% of completed events meet the 300 ms SLA (mean of 10 seeds). | That the overload alone causes the misses: partitions, tail events and service-time variability are not separated. |
-| The seed alone moves the p99 between 2.5 s and 6.0 s, so one run is not a result. | A sensitivity analysis: one configuration was run; the ten seeds show sampling variability, not parameter uncertainty. |
+| The seed alone moves the p99 between 2.5 s and 6.0 s, so one run is not a result. | A sensitivity analysis: one configuration was run; the ten seeds show sampling variability, including 0 to 4 injected partitions per run, not parameter uncertainty. |
 | The interval is a Student-t 95% interval of the mean over 10 seeds. | Disjoint random streams: the partition stream of seed `s` has the same initial state as the main stream of seed `s + 7`. |
-| Events are assigned to cells by round-robin on the event number. | Shuffle sharding, key affinity or any claim about cell isolation: the paper cited above studies that question. |
+| Events are assigned to cells by round-robin on the event number. | Shuffle sharding, key affinity or any claim about cell isolation: [a later paper](https://doi.org/10.5281/zenodo.25533200) studies that question. |
 | A partition multiplies by 50 the service time of work that starts in one cell during 2 s. | A consistency or availability choice: nothing here models the PACELC trade-off itself. |
 | Latencies cover the events completed inside the horizon. | Latencies of the 11 to 111 events per seed unfinished at 60 s, which include events in service. |
 
@@ -175,6 +161,8 @@ docs/       architecture decision records and translated community files
 [![Website](https://img.shields.io/badge/website-ulissesflores.com-black.svg)](https://ulissesflores.com)
 [![Lattes](https://img.shields.io/badge/Lattes-6905246706890561-blue.svg)](https://lattes.cnpq.br/6905246706890561)
 
+[Project page](https://ulissesflores.com/en/repositorios/mit508-techgrowth-des)
+
 ## Citation
 
 If you use this repository in academic or technical work, cite the released software artifact:
@@ -200,3 +188,11 @@ Code and generated pictures under [Apache-2.0](LICENSE); the decision records in
 ## References
 
 Core references include Little's Law, PACELC trade-offs, tail-latency literature, and lakehouse/data-mesh architectural work. The references used by the simulation are listed in `output/relatorio_des.md`.
+
+## Provenance and correction
+
+The `mit508` in the repository name is a course code of American Global Tech University, not a link to the
+Massachusetts Institute of Technology. Version 1.0.0 was coursework: its 100% compliance came from a 300 s
+target inside a 60 s run, and every figure from one seed. It also claimed
+shuffle sharding, while the code assigned round-robin, and a stable burst, while demand exceeds capacity. The results
+above replace it.

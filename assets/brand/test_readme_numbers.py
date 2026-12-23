@@ -89,7 +89,7 @@ def test_results_table_states_the_committed_summary() -> None:
 
 
 def test_sentences_state_the_computed_numbers() -> None:
-    """The finding, the provenance note and the model paragraph agree with the data and the config."""
+    """The finding and the model paragraph agree with the data and the config."""
     d, cfg = _data(), ExperimentConfig()
     t = re.sub(r"\s*\n(?:> )?\s*", " ", _text("en"))
     s = d["summary"]
@@ -98,14 +98,15 @@ def test_sentences_state_the_computed_numbers() -> None:
         s["p99_latency_ms"]["max"] / 1000,
     )
     assert (round(p99_lo, 1), round(p99_hi, 1)) == (2.5, 6.0)
-    assert f"from {p99_lo:.1f} s to {p99_hi:.1f} s" in t  # provenance note
-    assert f"p99 from {p99_lo:.1f} s to {p99_hi:.1f} s depending only on the seed" in t
-    assert round(p99_hi / p99_lo, 1) == 2.4 and "2.4-fold spread" in t
+    assert (
+        f"Changing only the seed moves the p99 latency from {p99_lo:.1f} s to {p99_hi:.1f} s"
+        in t
+    )
+    assert round(p99_hi / p99_lo, 1) == 2.4 and "2.4x" in t
     assert (
         f"{s['sla_compliance_pct']['mean']:.1f}% of the completed events meet the 300 ms SLA"
         in t
     )
-    assert f"p99 latency averages {s['p99_latency_ms']['mean'] / 1000:.1f} s" in t
     rho_burst, rho_nominal = (
         cfg.utilization(cfg.burst_rate_eps),
         cfg.utilization(cfg.nominal_rate_eps),
