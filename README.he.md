@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-he-dark.svg">
-  <img src="assets/brand/banner-he-light.svg" alt="פרץ מעל הקיבולת: רוב האירועים מחמיצים את ה-SLA. בתרחיש של 60 שניות, 19.1% מהאירועים שהושלמו עומדים ב-SLA של 0.3 שניות. הזרע והפיצולים מזיזים את ה-p99 מ-2.5 ל-6.0 שניות." width="900">
+  <img src="assets/brand/banner-he-light.svg" alt="פרץ מעל הקיבולת: רוב האירועים מחמיצים את ה-SLA. בתרחיש של 60 שניות, 19.1% מהאירועים שהושלמו עומדים ב-SLA של 0.3 שניות. הזרע, כולל פיצולי הרשת, מזיז את ה-p99 מ-2.5 ל-6.0 שניות." width="900">
 </picture>
 
 [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Italiano](README.it.md) · **עברית**
@@ -27,7 +27,7 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-he-dark.svg">
-  <img src="assets/brand/cards-he-light.svg" alt="19.1% מהאירועים שהושלמו עמדו ב-SLA של 300 ms; 17.0–21.8% לפי זרע; 3.9 s ממוצע ה-p99 של 10 זרעים, מול סף של 0.3; 2.5–6.0 לפי זרע; 1.08 ניצול קיבולת צפוי בפרץ: 5,800 אירועים בשנייה מול כ-5,350, ללא פיצולי רשת; 2.4x היחס בין ה-p99 הגדול לקטן מבין 10 זרעים; זרע אחד אינו תוצאה" width="900">
+  <img src="assets/brand/cards-he-light.svg" alt="19.1% מהאירועים שהושלמו עמדו ב-SLA של 300 ms; 17.0–21.8% לפי זרע; 3.9 s ממוצע ה-p99 של 10 זרעים, מול סף של 0.3; 2.5–6.0 לפי זרע; 1.08 ניצול קיבולת בפרץ: 5,800 אירועים בשנייה מול כ-5,350, ללא פיצולי רשת; 2.4x היחס בין ה-p99 הגדול לקטן מבין 10 זרעים; זרע אחד אינו תוצאה" width="900">
 </picture>
 </p>
 
@@ -212,5 +212,5 @@ docs/       architecture decision records and translated community files
 
 הקוד ⁦`mit508`⁩ בשם המאגר הוא קוד קורס של ⁦American Global Tech University⁩, ואין לו קשר ל-⁦Massachusetts Institute of Technology⁩.
 בגרסה ⁦1.0.0⁩, סימולציה לקורס, עמידה של ⁦100%⁩ נבעה מיעד של ⁦300 s⁩ בהרצה של ⁦60 s⁩, וכל נתון התקבל מזרע אחד.
-היא גם טענה ל-shuffle sharding, אף שהקוד הקצה ב-round-robin, ולפרץ יציב, אף שהביקוש חורג מהקיבולת.
+היא גם טענה לשימוש ב-shuffle sharding, אף שהקוד הקצה ב-round-robin, ולפרץ יציב, אף שהביקוש חורג מהקיבולת.
 התוצאות שלמעלה מחליפות אותה.

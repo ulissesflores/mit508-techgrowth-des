@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-it-dark.svg">
-  <img src="assets/brand/banner-it-light.svg" alt="Picco oltre la capacità: la maggior parte degli eventi manca lo SLA. Nello scenario di 60 s, il 19,1% degli eventi completati rispetta lo SLA di 300 ms. Seme e partizioni portano il p99 da 2,5 a 6,0 s." width="900">
+  <img src="assets/brand/banner-it-light.svg" alt="Picco oltre la capacità: la maggior parte degli eventi manca lo SLA. Nello scenario di 60 s, il 19,1% degli eventi completati rispetta lo SLA di 300 ms. Il seme, partizioni comprese, porta il p99 da 2,5 a 6,0 s." width="900">
 </picture>
 
 [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · **Italiano** · [עברית](README.he.md)
@@ -28,7 +28,7 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-it-dark.svg">
-  <img src="assets/brand/cards-it-light.svg" alt="19,1% degli eventi completati rispetta lo SLA di 300 ms in 60 s; 17,0–21,8% per seme; 3,9 s p99 medio di 10 semi, con soglia di 0,3 s; da 2,5 a 6,0 s per seme; 1,08 uso atteso della capacità nel picco: 5.800 eventi/s contro circa 5.350, senza partizioni; 2,4x maggiore su minore p99 dei 10 semi; un seme non è un risultato" width="900">
+  <img src="assets/brand/cards-it-light.svg" alt="19,1% degli eventi completati rispetta lo SLA di 300 ms in 60 s; 17,0–21,8% per seme; 3,9 s p99 medio di 10 semi, con soglia di 0,3 s; da 2,5 a 6,0 s per seme; 1,08 uso della capacità nel picco: 5.800 eventi/s contro circa 5.350, senza partizioni; 2,4x maggiore su minore p99 dei 10 semi; un seme non è un risultato" width="900">
 </picture>
 </p>
 

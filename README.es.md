@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-es-dark.svg">
-  <img src="assets/brand/banner-es-light.svg" alt="Pico sobre la capacidad: la mayoría de los eventos incumple el SLA. En el escenario de 60 s, el 19,1% de los eventos completados cumple el SLA de 300 ms. Semilla y particiones llevan el p99 de 2,5 a 6,0 s." width="900">
+  <img src="assets/brand/banner-es-light.svg" alt="Pico sobre la capacidad: la mayoría de los eventos incumple el SLA. En el escenario de 60 s, el 19,1% de los eventos completados cumple el SLA de 300 ms. La semilla, particiones incluidas, lleva el p99 de 2,5 a 6,0 s." width="900">
 </picture>
 
 [English](README.md) · [Português (Brasil)](README.pt-BR.md) · **Español** · [Italiano](README.it.md) · [עברית](README.he.md)
@@ -28,7 +28,7 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-es-dark.svg">
-  <img src="assets/brand/cards-es-light.svg" alt="19,1% de los eventos completados cumple el SLA de 300 ms en 60 s; 17,0 a 21,8% por semilla; 3,9 s p99 medio de 10 semillas, con umbral de 0,3 s; 2,5 a 6,0 s por semilla; 1,08 uso esperado de la capacidad en el pico: 5.800 eventos/s frente a unos 5.350, sin particiones; 2,4x mayor sobre menor p99 de las 10 semillas; una semilla no es un resultado" width="900">
+  <img src="assets/brand/cards-es-light.svg" alt="19,1% de los eventos completados cumple el SLA de 300 ms en 60 s; 17,0 a 21,8% por semilla; 3,9 s p99 medio de 10 semillas, con umbral de 0,3 s; 2,5 a 6,0 s por semilla; 1,08 uso de la capacidad en el pico: 5.800 eventos/s frente a unos 5.350, sin particiones; 2,4x mayor sobre menor p99 de las 10 semillas; una semilla no es un resultado" width="900">
 </picture>
 </p>
 

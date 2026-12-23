@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-en-dark.svg">
-  <img src="assets/brand/banner-en-light.svg" alt="A burst above capacity: most events miss the SLA. Over the 60 s scenario 19.1% of completed events meet the 300 ms SLA. Seed and partition draw move the p99 from 2.5 to 6.0 s." width="900">
+  <img src="assets/brand/banner-en-light.svg" alt="A burst above capacity: most events miss the SLA. Over the 60 s scenario 19.1% of completed events meet the 300 ms SLA. The seed, partitions included, moves the p99 from 2.5 to 6.0 s." width="900">
 </picture>
 
 **English** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Italiano](README.it.md) · [עברית](README.he.md)
@@ -28,7 +28,7 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-en-dark.svg">
-  <img src="assets/brand/cards-en-light.svg" alt="19.1% of completed events meet the 300 ms SLA in 60 s; 17.0 to 21.8% by seed; 3.9 s mean p99 of 10 seeds, against a 0.3 s threshold; 2.5 to 6.0 s by seed; 1.08 expected use of capacity in the burst: 5,800 events/s against about 5,350, without partitions; 2.4x largest over smallest p99 of the 10 seeds; one seed is not a result" width="900">
+  <img src="assets/brand/cards-en-light.svg" alt="19.1% of completed events meet the 300 ms SLA in 60 s; 17.0 to 21.8% by seed; 3.9 s mean p99 of 10 seeds, against a 0.3 s threshold; 2.5 to 6.0 s by seed; 1.08 use of capacity in the burst: 5,800 events/s against about 5,350, no partitions; 2.4x largest over smallest p99 of the 10 seeds; one seed is not a result" width="900">
 </picture>
 </p>
 
