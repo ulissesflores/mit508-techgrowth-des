@@ -113,13 +113,13 @@ def _texts(path: Path) -> list[str]:
 
 
 def test_banner_prints_the_numbers_of_its_tag() -> None:
-    """The tag of every banner carries the compliance, the mean p99, its range and the utilisation."""
+    """The tag of every banner carries the compliance and the range of the p99."""
     f = make_brand.measure()
     for lang in make_brand.LANGS:
         want = make_brand.SPEC["vars"](f, lang)
         for theme in make_brand.THEMES:
             banner = " ".join(_texts(HERE / f"banner-{lang}-{theme}.svg"))
-            for key in ("sla", "p99", "lo", "hi", "rho"):
+            for key in ("sla", "lo", "hi"):
                 assert want[key].replace("\u200e", "") in banner, (lang, theme, key)
 
 
